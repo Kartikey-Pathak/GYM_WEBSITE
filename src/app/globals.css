@@ -1,26 +1,223 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-obsidian: #0a0a0b;
+  --color-obsidian-soft: #131316;
+  --color-obsidian-card: #18181c;
+  --color-bone: #f4f3ef;
+  --color-bone-muted: #e7e5de;
+  --color-crimson: #dc2626;
+  --color-crimson-bright: #ef233c;
+  --color-chalk: #fafaf8;
+  --color-steel: #71717a;
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: #0a0a0b;
+    color: #fafaf8;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #f4f3ef;
+    color: #0a0a0b;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background-color: #dc2626;
+    color: #fafaf8;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Architectural hairline dot & grid texture on bone paper */
+.bg-bone-grid {
+  background-color: #f4f3ef;
+  background-image:
+    radial-gradient(rgba(10, 10, 11, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(10, 10, 11, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px, 112px 112px;
+}
+
+/* Dark architectural steel grid */
+.bg-obsidian-grid {
+  background-color: #0a0a0b;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Hide scrollbars on horizontal mobile swipe tracks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Outlined display typography for watermark ghost headings */
+.text-stroke-dark {
+  -webkit-text-stroke: 1px rgba(10, 10, 11, 0.14);
+  color: transparent;
+}
+
+.text-stroke-light {
+  -webkit-text-stroke: 1px rgba(250, 250, 248, 0.12);
+  color: transparent;
+}
+
+/* ==========================================================================
+   Fluid Bottom-to-Top Liquid Wave Engine (Desktop Hover + Mobile Tap)
+   ========================================================================== */
+.fluid-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fluid-surface::before {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -2%;
+  height: 124%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 52% 52% 0 0;
+  transform: translateY(103%);
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ensure direct non-absolute content sits cleanly above the rising wave */
+.fluid-surface > :not(.absolute):not(img) {
+  position: relative;
+  z-index: 10;
+}
+
+/* Variants */
+.fluid-crimson::before {
+  background: linear-gradient(180deg, #ef233c 0%, #dc2626 55%, #b91c1c 100%);
+}
+
+.fluid-obsidian::before {
+  background: linear-gradient(180deg, #18181c 0%, #0a0a0b 100%);
+}
+
+.fluid-chalk::before {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f3ef 100%);
+}
+
+.fluid-card-dark::before {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(239, 35, 60, 0.24) 0%,
+    rgba(220, 38, 38, 0.12) 45%,
+    rgba(10, 10, 11, 0.2) 100%
+  );
+}
+
+.fluid-card-photo::before {
+  z-index: 4;
+  background: linear-gradient(
+    180deg,
+    rgba(220, 38, 38, 0.32) 0%,
+    rgba(10, 10, 11, 0.42) 60%,
+    rgba(10, 10, 11, 0.72) 100%
+  );
+}
+
+/* Trigger on pointer hover (desktop), focus-visible, active press, and mobile tap state */
+@media (hover: hover) {
+  .fluid-surface:hover::before {
+    transform: translateY(-4%);
+    border-radius: 0%;
+  }
+
+  .fluid-chalk:hover {
+    color: #0a0a0b;
+  }
+
+  .fluid-obsidian-invert:hover {
+    color: #fafaf8;
+  }
+}
+
+.fluid-surface:focus-visible::before,
+.fluid-surface:active::before,
+.fluid-surface[data-fluid-active="true"]::before {
+  transform: translateY(-4%);
+  border-radius: 0%;
+}
+
+.fluid-chalk:active,
+.fluid-chalk[data-fluid-active="true"] {
+  color: #0a0a0b;
+}
+
+.fluid-obsidian-invert:active,
+.fluid-obsidian-invert[data-fluid-active="true"] {
+  color: #fafaf8;
+}
+
+/* Pure GPU compositor marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+  will-change: transform;
+}
+
+/* Pure GPU Ken Burns motion for cinema frames */
+@keyframes ken-burns-drift {
+  0% {
+    transform: scale(1.02) translate3d(-1%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(1%, -0.8%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-drift 4.8s linear forwards;
+}
+
+.animate-ken-burns-paused {
+  animation: ken-burns-drift 4.8s linear forwards;
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-ken-burns,
+  .animate-ken-burns-paused {
+    animation: none;
+  }
 }

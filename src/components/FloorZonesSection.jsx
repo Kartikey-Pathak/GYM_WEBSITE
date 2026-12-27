@@ -1,0 +1,345 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, AnimatePresence } from "motion/react";
+import { Expand, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import ScrollTypeText from "./ScrollTypeText";
+import { FLOOR_ZONES } from "@/data/gymData";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const CATEGORIES = [
+  "All Zones",
+  "Strength Floor",
+  "Cardio Glassfront",
+  "Free Weights",
+  "Combat & Turf",
+  "Front Lounge",
+];
+
+export default function FloorZonesSection() {
+  const sectionRef = useRef(null);
+  const [selectedCat, setSelectedCat] = useState("All Zones");
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add("(min-width: 768px)", () => {
+        gsap.fromTo(
+          ".zones-head-left",
+          { x: -32, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "all",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".zones-head-right",
+          { x: 32, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "all",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+      });
+
+      mm.add("(max-width: 767px)", () => {
+        gsap.fromTo(
+          ".zones-head-left, .zones-head-right",
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "all",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.fromTo(
+        ".zone-card-anim",
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "all",
+          scrollTrigger: {
+            trigger: ".zones-grid-wrap",
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => ScrollTrigger.refresh(), 280);
+    return () => clearTimeout(t);
+  }, [selectedCat]);
+
+  const filteredZones =
+    selectedCat === "All Zones"
+      ? FLOOR_ZONES
+      : FLOOR_ZONES.filter((z) => z.category === selectedCat);
+
+  const activeZone = lightboxIdx !== null ? filteredZones[lightboxIdx] : null;
+
+  const stepLightbox = (dir) => {
+    if (lightboxIdx === null) return;
+    setLightboxIdx((prev) => (prev + dir + filteredZones.length) % filteredZones.length);
+  };
+
+  return (
+    <section
+      id="zones"
+      ref={sectionRef}
+      className="bg-bone-grid relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-x-clip"
+    >
+      <div className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="zones-head-left">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-crimson font-semibold">
+              <Sparkles className="h-3.5 w-3.5" />
+              Inside Our Varanasi Facility
+            </span>
+            <h2 className="mt-2 font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight text-obsidian">
+              <ScrollTypeText text="Spacious Multi-Zone Floor" speed={26} />
+            </h2>
+          </div>
+
+          <p className="zones-head-right max-w-xs text-sm text-zinc-600">
+            Explore every zone of our Chitaipur Chauraha floor.
+          </p>
+        </div>
+
+        {/* Filter Bar with Motion Shared Layout Pill */}
+        <div className="mt-8 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+          {CATEGORIES.map((cat) => {
+            const active = selectedCat === cat;
+            return (
+              <motion.button
+                key={cat}
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  setSelectedCat(cat);
+                  setLightboxIdx(null);
+                }}
+                className={`fluid-surface fluid-obsidian fluid-obsidian-invert relative shrink-0 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
+                  active ? "text-chalk" : "text-zinc-700 bg-white/70 border border-black/10"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="zone-filter-pill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 z-[1] rounded-full bg-obsidian shadow-md"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Mobile Horizontal Swipe Deck + Desktop Bento Grid */}
+        <div className="zones-grid-wrap mt-8 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-3 md:pb-0">
+          <AnimatePresence mode="popLayout">
+            {filteredZones.map((zone, idx) => {
+              const isWide = selectedCat === "All Zones" && (idx === 0 || idx === 3);
+              return (
+                <motion.article
+                  key={zone.id}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.24 }}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setLightboxIdx(idx)}
+                  data-cursor="VIEW ZONE"
+                  className={`zone-card-anim fluid-surface fluid-card-photo group relative snap-center shrink-0 w-[82vw] sm:w-[46vw] md:w-auto cursor-pointer overflow-hidden rounded-[1.5rem] bg-obsidian text-chalk border border-black/15 shadow-lg ${
+                    isWide ? "lg:col-span-2 aspect-[16/11] md:aspect-[16/10]" : "aspect-[4/5]"
+                  }`}
+                >
+                  <Image
+                    src={zone.image}
+                    alt={`${zone.title} at Powerhouse Gym Chitaipur Varanasi`}
+                    fill
+                    sizes="(max-width: 768px) 84vw, (max-width: 1200px) 45vw, 35vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-black/35" />
+
+                  {/* Top Tag & Expand Icon */}
+                  <div className="relative z-10 flex items-center justify-between p-4 sm:p-5">
+                    <span className="rounded-full border border-white/20 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-chalk">
+                      {zone.tag}
+                    </span>
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/70 text-chalk transition-transform duration-300 group-hover:scale-110 group-hover:bg-crimson group-hover:border-crimson">
+                      <Expand className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+
+                  {/* Bottom Details */}
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-crimson-bright">
+                      {zone.category}
+                    </span>
+                    <h3 className="mt-0.5 font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none text-chalk">
+                      {zone.title}
+                    </h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {zone.specs.slice(0, 2).map((spec) => (
+                        <span
+                          key={spec}
+                          className="rounded-full bg-black/60 border border-white/15 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-200"
+                        >
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+
+        {/* Mobile Swipe Hint */}
+        <p className="mt-2 md:hidden text-center font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+          Swipe sideways to tour all {filteredZones.length} zones • Tap to inspect
+        </p>
+      </div>
+
+      {/* Interactive Lightbox Modal */}
+      <AnimatePresence>
+        {activeZone && (
+          <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setLightboxIdx(null)}
+              className="absolute inset-0 bg-black/85 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 18 }}
+              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+              className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl"
+            >
+              <button
+                type="button"
+                aria-label="Close lightbox"
+                onClick={() => setLightboxIdx(null)}
+                className="fluid-surface fluid-crimson absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-chalk transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                <div className="relative md:col-span-7 aspect-[4/3] md:aspect-auto md:min-h-[440px]">
+                  <Image
+                    src={activeZone.image}
+                    alt={activeZone.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 600px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson-bright">
+                      {activeZone.tag} • {activeZone.category}
+                    </span>
+                    <h3 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold uppercase text-chalk leading-none">
+                      {activeZone.title}
+                    </h3>
+                    <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+                      {activeZone.description}
+                    </p>
+                    <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">
+                        Key Equipment & Highlights
+                      </span>
+                      {activeZone.specs.map((spec) => (
+                        <div key={spec} className="flex items-center gap-2 text-xs text-zinc-200">
+                          <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
+                          <span>{spec}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/10">
+                    <span className="font-mono text-xs text-zinc-400">
+                      0{lightboxIdx + 1} / 0{filteredZones.length}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => stepLightbox(-1)}
+                        className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => stepLightbox(1)}
+                        className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </motion.button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

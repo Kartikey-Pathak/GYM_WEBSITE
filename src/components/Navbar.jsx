@@ -1,0 +1,352 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence } from "motion/react";
+import { Flame, Dumbbell, Compass, Sparkles, PhoneCall, ArrowUpRight } from "lucide-react";
+import { useGym } from "./SmoothScrollProvider";
+import { GYM_INFO } from "@/data/gymData";
+
+const NAV_LINKS = [
+  { id: "philosophy", num: "01", label: "About", href: "#philosophy" },
+  { id: "zones", num: "02", label: "Zones", href: "#zones" },
+  { id: "programs", num: "03", label: "Programs", href: "#programs" },
+  { id: "split-lab", num: "04", label: "Split Lab", href: "#split-lab" },
+  { id: "faq", num: "05", label: "FAQ", href: "#faq" },
+];
+
+const MOBILE_DOCK = [
+  { id: "zones", label: "Zones", href: "#zones", icon: Compass },
+  { id: "programs", label: "Tracks", href: "#programs", icon: Dumbbell },
+  { id: "split-lab", label: "Split", href: "#split-lab", icon: Sparkles },
+];
+
+export default function Navbar() {
+  const { scrollTo, openTrialModal, activeSection, setActiveSection } = useGym();
+  const headerRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleKey = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handleOutside);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = ["hero", "philosophy", "zones", "programs", "split-lab", "reviews", "faq"];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [setActiveSection]);
+
+  const handleNav = (href, id) => {
+    setMobileMenuOpen(false);
+    if (id) setActiveSection(id);
+    scrollTo(href);
+  };
+
+  return (
+    <>
+      {/* Mobile Click-Anywhere Backdrop */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Unique Architectural Command Header */}
+      <header
+        ref={headerRef}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled ? "pt-2 px-2.5 sm:px-6" : "pt-3 sm:pt-4 px-3 sm:px-8"
+        }`}
+      >
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-2xl px-3 sm:px-4 py-2 transition-colors duration-300 ${
+            scrolled
+              ? "bg-obsidian/96 lg:bg-obsidian/92 lg:backdrop-blur-md border border-white/14 shadow-[0_14px_36px_rgba(0,0,0,0.4)]"
+              : "bg-obsidian/90 lg:bg-obsidian/80 lg:backdrop-blur-md border border-white/12 shadow-[0_10px_28px_rgba(0,0,0,0.22)]"
+          }`}
+        >
+          {/* Left: Architectural Brand Lockup */}
+          <button
+            type="button"
+            onClick={() => handleNav("#hero", "hero")}
+            className="group flex items-center gap-2.5 text-left min-w-0 shrink-0"
+          >
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-xl border border-crimson/70 bg-black shrink-0 shadow-[0_0_16px_rgba(220,38,38,0.28)]">
+              <Image
+                src="/logo.jpeg"
+                alt="Powerhouse Gym Logo"
+                fill
+                sizes="40px"
+                className="object-cover transition-transform duration-500 group-hover:scale-110"
+                priority
+              />
+            </div>
+
+            <div className="leading-none">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-xl sm:text-2xl font-extrabold tracking-[0.06em] text-chalk uppercase">
+                  POWERHOUSE
+                </span>
+                <span className="font-display text-xl sm:text-2xl font-extrabold tracking-[0.06em] text-crimson uppercase">
+                  GYM
+                </span>
+              </div>
+              <div className="mt-0.5">
+                <span className="font-mono text-[8.5px] sm:text-[9px] tracking-[0.18em] text-zinc-400 uppercase block">
+                  Chitaipur • Varanasi
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Center: Beveled Architectural Index Rail (Desktop) */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex items-center rounded-xl border border-white/10 bg-black/50 p-1"
+          >
+            {NAV_LINKS.map((item, idx) => {
+              const active = activeSection === item.id;
+              return (
+                <div key={item.id} className="flex items-center">
+                  {idx > 0 && <span className="h-4 w-px bg-white/10 mx-0.5" />}
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => handleNav(item.href, item.id)}
+                    className={`fluid-surface fluid-crimson relative flex items-baseline gap-1.5 rounded-lg px-3.5 py-2 transition-colors ${
+                      active ? "text-chalk" : "text-zinc-300 hover:text-chalk"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="desktop-nav-active-bg"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 z-[1] rounded-lg bg-white/10 border border-white/15"
+                      />
+                    )}
+                    <span className="font-mono text-[9px] tracking-widest text-crimson-bright font-semibold">
+                      {item.num}
+                    </span>
+                    <span className="font-display text-[15px] font-bold uppercase tracking-[0.11em]">
+                      {item.label}
+                    </span>
+                  </motion.button>
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Right: Direct Call + Fluid CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <motion.a
+              href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
+              whileTap={{ scale: 0.95 }}
+              className="fluid-surface fluid-crimson hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.04] px-3.5 py-2 font-display text-sm font-bold uppercase tracking-[0.1em] text-zinc-200 hover:border-crimson hover:text-chalk transition-colors"
+            >
+              <PhoneCall className="h-3.5 w-3.5 text-crimson-bright" />
+              <span>79059 09427</span>
+            </motion.a>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openTrialModal("Free Day Pass & Floor Tour");
+              }}
+              data-cursor="BOOK"
+              className="fluid-surface fluid-chalk inline-flex items-center gap-2 rounded-xl bg-crimson px-3.5 sm:px-5 py-2 sm:py-2.5 font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_6px_22px_rgba(220,38,38,0.4)] transition-colors"
+            >
+              <span>Join Us</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="fluid-surface fluid-crimson lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-chalk"
+            >
+              <span className="relative flex h-3.5 w-4 flex-col justify-between">
+                <span
+                  className={`h-[2px] w-full rounded-full bg-current transition-transform duration-300 ${
+                    mobileMenuOpen ? "translate-y-[6px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`h-[2px] w-3/4 self-end rounded-full bg-crimson-bright transition-opacity duration-200 ${
+                    mobileMenuOpen ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+                <span
+                  className={`h-[2px] w-full rounded-full bg-current transition-transform duration-300 ${
+                    mobileMenuOpen ? "-translate-y-[6px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Mobile Fullscreen Architectural Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+              className="lg:hidden mx-auto mt-2 max-w-7xl rounded-2xl border border-white/14 bg-obsidian/98 p-4 shadow-2xl"
+            >
+              <div className="flex flex-col gap-1.5">
+                {NAV_LINKS.map((item, idx) => {
+                  const active = activeSection === item.id;
+                  return (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.04 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => handleNav(item.href, item.id)}
+                      className={`fluid-surface fluid-crimson flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                        active
+                          ? "border-crimson/60 bg-crimson/15"
+                          : "border-white/8 bg-white/[0.03]"
+                      }`}
+                    >
+                      <span className="flex items-baseline gap-3">
+                        <span className="font-mono text-[10px] tracking-widest text-crimson-bright">
+                          {item.num}
+                        </span>
+                        <span className="font-display text-2xl font-extrabold uppercase tracking-[0.08em] text-chalk">
+                          {item.label}
+                        </span>
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-zinc-400" />
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+                <a
+                  href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
+                  className="fluid-surface fluid-crimson flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-3 font-display text-sm font-bold uppercase tracking-wider text-chalk"
+                >
+                  <PhoneCall className="h-3.5 w-3.5 text-crimson-bright" />
+                  <span>Call Desk</span>
+                </a>
+                <a
+                  href={GYM_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fluid-surface fluid-crimson flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-3 font-display text-sm font-bold uppercase tracking-wider text-chalk"
+                >
+                  <Compass className="h-3.5 w-3.5 text-crimson-bright" />
+                  <span>Directions</span>
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Mobile Ergonomic Bottom Capsule Dock */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
+        <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-2xl border border-white/16 bg-obsidian/96 p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
+          {MOBILE_DOCK.map((item) => {
+            const Icon = item.icon;
+            const active = activeSection === item.id;
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => handleNav(item.href, item.id)}
+                className={`fluid-surface fluid-crimson relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-2 transition-colors ${
+                  active ? "text-chalk" : "text-zinc-400"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-dock-active"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    className="absolute inset-0 z-[1] rounded-xl bg-white/12 border border-white/15"
+                  />
+                )}
+                <Icon className={`relative z-10 h-4 w-4 ${active ? "text-crimson-bright" : ""}`} />
+                <span className="relative z-10 font-display text-[11px] font-bold uppercase tracking-[0.12em]">
+                  {item.label}
+                </span>
+              </motion.button>
+            );
+          })}
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={() => openTrialModal("Free Trial Session")}
+            className="fluid-surface fluid-chalk flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2.5 font-display text-sm font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_4px_16px_rgba(220,38,38,0.45)]"
+          >
+            <Flame className="h-3.5 w-3.5" />
+            <span>Trial</span>
+          </motion.button>
+        </div>
+      </div>
+    </>
+  );
+}
