@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "motion/react";
-import { Expand, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { Expand, X, ChevronLeft, ChevronRight, Sparkles, MoveHorizontal } from "lucide-react";
 import ScrollTypeText from "./ScrollTypeText";
 import { FLOOR_ZONES } from "@/data/gymData";
 
@@ -120,11 +120,28 @@ export default function FloorZonesSection() {
       : FLOOR_ZONES.filter((z) => z.category === selectedCat);
 
   const activeZone = lightboxIdx !== null ? filteredZones[lightboxIdx] : null;
+  const [isDraggingLightbox, setIsDraggingLightbox] = useState(false);
 
-  const stepLightbox = (dir) => {
+  const stepLightbox = useCallback(
+    (dir) => {
+      setLightboxIdx((prev) => {
+        if (prev === null) return null;
+        return (prev + dir + filteredZones.length) % filteredZones.length;
+      });
+    },
+    [filteredZones.length]
+  );
+
+  useEffect(() => {
     if (lightboxIdx === null) return;
-    setLightboxIdx((prev) => (prev + dir + filteredZones.length) % filteredZones.length);
-  };
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, stepLightbox]);
 
   return (
     <section
@@ -250,7 +267,7 @@ export default function FloorZonesSection() {
         </p>
       </div>
 
-      {/* Interactive Lightbox Modal */}
+      {/* Interactive Draggable Lightbox Modal */}
       <AnimatePresence>
         {activeZone && (
           <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
@@ -258,44 +275,86 @@ export default function FloorZonesSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setLightboxIdx(null)}
-              className="absolute inset-0 bg-black/85 backdrop-blur-md"
+              className="absolute inset-0 bg-black/88"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 18 }}
-              transition={{ type: "spring", stiffness: 360, damping: 30 }}
-              className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl"
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
             >
               <button
                 type="button"
                 aria-label="Close lightbox"
                 onClick={() => setLightboxIdx(null)}
-                className="fluid-surface fluid-crimson absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-chalk transition-colors"
+                className="fluid-surface fluid-crimson absolute right-3.5 top-3.5 sm:right-5 sm:top-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-chalk transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="grid grid-cols-1 md:grid-cols-12">
-                <div className="relative md:col-span-7 aspect-[4/3] md:aspect-auto md:min-h-[440px]">
-                  <Image
-                    src={activeZone.image}
-                    alt={activeZone.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 600px"
-                    className="object-cover"
-                  />
+              <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+                {/* Draggable Photo Stage */}
+                <div
+                  data-cursor="DRAG"
+                  className="relative md:col-span-7 aspect-[4/3] md:aspect-auto md:min-h-[440px] overflow-hidden bg-black"
+                >
+                  <motion.div
+                    drag="x"
+                    dragConstraints={{ left: -140, right: 140 }}
+                    dragElastic={0.25}
+                    dragSnapToOrigin
+                    onDragStart={() => setIsDraggingLightbox(true)}
+                    onDragEnd={(_, info) => {
+                      setIsDraggingLightbox(false);
+                      if (info.offset.x < -38 || info.velocity.x < -240) {
+                        stepLightbox(1);
+                      } else if (info.offset.x > 38 || info.velocity.x > 240) {
+                        stepLightbox(-1);
+                      }
+                    }}
+                    className="relative h-full w-full cursor-grab active:cursor-grabbing touch-pan-y"
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeZone.id}
+                        initial={{ opacity: 0, scale: 1.02 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        className="relative h-full w-full"
+                      >
+                        <Image
+                          src={activeZone.image}
+                          alt={activeZone.title}
+                          fill
+                          draggable={false}
+                          sizes="(max-width: 768px) 100vw, 600px"
+                          className="object-cover pointer-events-none select-none"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+
+                  {/* Subtle Drag Hint Pill */}
+                  <div className="pointer-events-none absolute left-3.5 bottom-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">
+                    <MoveHorizontal className="h-3 w-3 text-crimson-bright" />
+                    <span>{isDraggingLightbox ? "Release To Switch" : "Drag Photo"}</span>
+                  </div>
                 </div>
-                <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
-                  <div>
+
+                {/* Info Panel */}
+                <div className="md:col-span-5 p-5 sm:p-8 flex flex-col justify-between">
+                  <div className="pr-10 md:pr-12">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson-bright">
                       {activeZone.tag} • {activeZone.category}
                     </span>
                     <h3 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold uppercase text-chalk leading-none">
                       {activeZone.title}
                     </h3>
-                    <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+                    <p className="mt-3.5 text-sm leading-relaxed text-zinc-300">
                       {activeZone.description}
                     </p>
                     <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
@@ -304,7 +363,7 @@ export default function FloorZonesSection() {
                       </span>
                       {activeZone.specs.map((spec) => (
                         <div key={spec} className="flex items-center gap-2 text-xs text-zinc-200">
-                          <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-crimson shrink-0" />
                           <span>{spec}</span>
                         </div>
                       ))}
@@ -319,6 +378,7 @@ export default function FloorZonesSection() {
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.9 }}
+                        aria-label="Previous zone"
                         onClick={() => stepLightbox(-1)}
                         className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
                       >
@@ -327,6 +387,7 @@ export default function FloorZonesSection() {
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.9 }}
+                        aria-label="Next zone"
                         onClick={() => stepLightbox(1)}
                         className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
                       >

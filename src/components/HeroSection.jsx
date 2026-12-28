@@ -289,71 +289,60 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Varanasi Floating Command Strip */}
+      {/* Minimal Varanasi Contact & Info Strip */}
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 mt-3 sm:mt-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[1.75rem] border border-black/10 bg-black/10 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 overflow-hidden rounded-[1.5rem] border border-white/12 bg-obsidian shadow-lg">
           <a
             href={GYM_INFO.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex flex-col justify-center px-5 py-4 text-chalk transition-colors"
           >
-            <MapPin className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
-                Location
-              </span>
-              <span className="mt-1 block text-xs sm:text-sm font-medium text-chalk transition-colors">
-                Opp. Gyandeep Academy, Chitaipur Chauraha
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-zinc-400">
+              <MapPin className="h-3 w-3 text-crimson-bright" />
+              Location
+            </span>
+            <span className="mt-1.5 text-sm font-medium text-chalk truncate">
+              Opp. Gyandeep Academy, Chitaipur
+            </span>
           </a>
 
-          <div className="fluid-surface fluid-card-dark flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk">
-            <Clock className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
-                Open Hours
-              </span>
-              <span className="mt-1 block text-xs sm:text-sm font-medium text-chalk">
-                Mon–Sat: 05:30 AM – 10:00 PM
-              </span>
-              <span className="block text-[11px] text-zinc-400">Sun: 06:00 AM – 12:00 PM</span>
-            </div>
+          <div className="fluid-surface fluid-card-dark flex flex-col justify-center px-5 py-4 text-chalk">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-zinc-400">
+              <Clock className="h-3 w-3 text-crimson-bright" />
+              Open Daily
+            </span>
+            <span className="mt-1.5 text-sm font-medium text-chalk">
+              05:30 AM – 10:00 PM
+            </span>
           </div>
 
           <a
             href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex flex-col justify-center px-5 py-4 text-chalk transition-colors"
           >
-            <PhoneCall className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
-                Direct Desk
-              </span>
-              <span className="mt-1 block text-xs sm:text-sm font-medium text-chalk transition-colors">
-                +91 79059 09427
-              </span>
-              <span className="block text-[11px] text-zinc-400">+91 92191 52132</span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-zinc-400">
+              <PhoneCall className="h-3 w-3 text-crimson-bright" />
+              Direct Desk
+            </span>
+            <span className="mt-1.5 text-sm font-medium text-chalk">
+              +91 79059 09427
+            </span>
           </a>
 
           <a
             href={GYM_INFO.googleReviewsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex flex-col justify-center px-5 py-4 text-chalk transition-colors"
           >
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
-                Google Rated
-              </span>
-              <span className="mt-1 block text-xs sm:text-sm font-medium text-chalk transition-colors">
-                4.6 ★ Across 101 Reviews
-              </span>
-              <span className="block text-[11px] text-zinc-400">Varanasi 221106</span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-zinc-400">
+              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              Google Rating
+            </span>
+            <span className="mt-1.5 text-sm font-medium text-chalk">
+              4.6 ★ • 101 Reviews
+            </span>
           </a>
         </div>
       </div>

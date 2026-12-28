@@ -86,8 +86,13 @@
 /* ==========================================================================
    Fluid Bottom-to-Top Liquid Wave Engine (Desktop Hover + Mobile Tap)
    ========================================================================== */
+@layer components {
+  .fluid-surface {
+    position: relative;
+  }
+}
+
 .fluid-surface {
-  position: relative;
   overflow: hidden;
   isolation: isolate;
 }

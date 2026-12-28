@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
 
 function DumbbellIcon({ className = "h-7 w-7", compact = false }) {
   return (
@@ -72,14 +72,15 @@ export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [cursorLabel, setCursorLabel] = useState("");
+  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
-  const [spinDeg, setSpinDeg] = useState(-28);
+  const [spinDeg, setSpinDeg] = useState(-24);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
 
-  const springX = useSpring(mouseX, { stiffness: 520, damping: 34, mass: 0.35 });
-  const springY = useSpring(mouseY, { stiffness: 520, damping: 34, mass: 0.35 });
+  const springX = useSpring(mouseX, { stiffness: 520, damping: 36, mass: 0.35 });
+  const springY = useSpring(mouseY, { stiffness: 520, damping: 36, mass: 0.35 });
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine) and (hover: hover)").matches;
@@ -87,6 +88,7 @@ export default function CustomCursor() {
     setEnabled(true);
 
     let lastLabel = "";
+    let lastInteractive = false;
 
     const handleMove = (e) => {
       mouseX.set(e.clientX);
@@ -99,12 +101,23 @@ export default function CustomCursor() {
         lastLabel = nextLabel;
         setCursorLabel(nextLabel);
       }
+
+      const interactive = Boolean(
+        target || e.target?.closest?.("button, a, [role='button']")
+      );
+      if (interactive !== lastInteractive) {
+        lastInteractive = interactive;
+        setIsHoveringInteractive(interactive);
+        if (interactive) {
+          setSpinDeg((deg) => deg + 360);
+        }
+      }
     };
 
     const handleLeave = () => setVisible(false);
     const handleDown = () => {
       setIsPressed(true);
-      setSpinDeg((deg) => deg + 180);
+      setSpinDeg((deg) => deg + 360);
     };
     const handleUp = () => setIsPressed(false);
 
@@ -137,37 +150,54 @@ export default function CustomCursor() {
       }}
       animate={{
         opacity: visible ? 1 : 0,
-        scale: isPressed ? 0.82 : 1,
+        scale: isPressed ? 0.86 : 1,
       }}
-      transition={{ duration: 0.14 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
     >
-      {hasLabel ? (
-        <motion.div
-          initial={{ scale: 0.85, opacity: 0.8 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 420, damping: 28 }}
-          className="flex items-center gap-1.5 rounded-full border border-crimson/80 bg-obsidian/92 px-3 py-1.5 shadow-[0_8px_24px_rgba(220,38,38,0.35)]"
+      <motion.div
+        animate={{
+          paddingLeft: hasLabel ? 10 : 0,
+          paddingRight: hasLabel ? 12 : 0,
+          paddingTop: hasLabel ? 5 : 0,
+          paddingBottom: hasLabel ? 5 : 0,
+          backgroundColor: hasLabel ? "rgba(10, 10, 11, 0.92)" : "rgba(10, 10, 11, 0)",
+          borderColor: hasLabel ? "rgba(220, 38, 38, 0.8)" : "rgba(220, 38, 38, 0)",
+        }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className={`flex items-center gap-1.5 rounded-full border ${
+          hasLabel ? "shadow-[0_8px_22px_rgba(220,38,38,0.28)]" : ""
+        }`}
+      >
+        {/* Persistent dumbbell wrapper — never remounts between hover states */}
+        <motion.span
+          animate={{
+            rotate: spinDeg,
+            scale: hasLabel ? 0.68 : isHoveringInteractive ? 1.12 : 1,
+          }}
+          transition={{
+            rotate: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
+            scale: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+          }}
+          className="inline-flex shrink-0 drop-shadow-[0_4px_10px_rgba(10,10,11,0.45)]"
         >
-          <motion.span
-            animate={{ rotate: spinDeg }}
-            transition={{ type: "spring", stiffness: 280, damping: 16 }}
-            className="inline-flex"
-          >
-            <DumbbellIcon className="h-4 w-4" compact />
-          </motion.span>
-          <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-chalk uppercase whitespace-nowrap">
-            {cursorLabel}
-          </span>
-        </motion.div>
-      ) : (
-        <motion.div
-          animate={{ rotate: spinDeg }}
-          transition={{ type: "spring", stiffness: 280, damping: 16 }}
-          className="drop-shadow-[0_4px_10px_rgba(10,10,11,0.45)]"
-        >
-          <DumbbellIcon className="h-8 w-8" />
-        </motion.div>
-      )}
+          <DumbbellIcon className="h-8 w-8" compact={hasLabel} />
+        </motion.span>
+
+        <AnimatePresence mode="popLayout">
+          {hasLabel && (
+            <motion.span
+              key={cursorLabel}
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="font-mono text-[10px] font-bold tracking-[0.16em] text-chalk uppercase whitespace-nowrap"
+            >
+              {cursorLabel}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </motion.div>
   );
 }
