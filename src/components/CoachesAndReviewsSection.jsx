@@ -134,13 +134,13 @@ export default function CoachesAndReviewsSection() {
     <section
       id="reviews"
       ref={sectionRef}
-      className="bg-obsidian relative py-18 sm:py-26 px-4 sm:px-6 lg:px-8 text-chalk overflow-hidden"
+      className="bg-obsidian relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-chalk overflow-hidden"
     >
       {/* Left-to-Right Drifting Ghost Typography */}
       <div
         ref={ghostRef}
         aria-hidden="true"
-        className="pointer-events-none select-none whitespace-nowrap font-display text-[5.5rem] sm:text-[9.5rem] lg:text-[13rem] font-extrabold uppercase leading-none tracking-tight text-stroke-light mb-6 will-change-transform"
+        className="pointer-events-none select-none whitespace-nowrap font-display text-[4.5rem] sm:text-[7.5rem] lg:text-[10rem] font-extrabold uppercase leading-none tracking-tight text-chalk/[0.05] mb-3"
       >
         STANDARDS • COACHING • 101 REVIEWS •
       </div>
@@ -160,7 +160,7 @@ export default function CoachesAndReviewsSection() {
         </div>
 
         {/* 4-Card Coaching Pillars Grid / Mobile Swipe Strip */}
-        <div className="pillars-grid-wrap mt-10 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
+        <div className="pillars-grid-wrap mt-7 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
           {COACHING_PILLARS.map((pillar) => (
             <motion.div
               key={pillar.code}
@@ -197,7 +197,7 @@ export default function CoachesAndReviewsSection() {
         {/* Google Reviews Carousel (Dojo Testimonial Inspiration + Mobile Swipe) */}
         <div
           ref={reviewBoxRef}
-          className="mt-16 sm:mt-20 rounded-[2rem] border border-white/12 bg-obsidian-soft p-6 sm:p-12 text-center relative overflow-hidden will-change-transform"
+          className="mt-10 sm:mt-14 rounded-[2rem] border border-white/12 bg-obsidian-soft p-5 sm:p-9 text-center relative overflow-hidden"
         >
           <div
             aria-hidden="true"

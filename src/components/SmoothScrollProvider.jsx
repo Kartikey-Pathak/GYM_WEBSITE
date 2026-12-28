@@ -43,7 +43,7 @@ export default function SmoothScrollProvider({ children }) {
     if (prefersReduced || isTouchDevice) return;
 
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.14,
       smoothWheel: true,
       wheelMultiplier: 1,
     });

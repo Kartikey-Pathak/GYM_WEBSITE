@@ -93,12 +93,12 @@ export default function SplitPlannerSection() {
     <section
       id="split-lab"
       ref={sectionRef}
-      className="bg-bone-grid relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-black/10 overflow-x-clip"
+      className="bg-bone-grid relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-black/10 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl">
         <div
           ref={frameRef}
-          className="overflow-hidden rounded-[2rem] bg-obsidian text-chalk border border-black/15 shadow-2xl p-6 sm:p-10 lg:p-12 will-change-transform"
+          className="overflow-hidden rounded-[2rem] bg-obsidian text-chalk border border-black/15 shadow-2xl p-5 sm:p-8 lg:p-9"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Interactive Controls */}

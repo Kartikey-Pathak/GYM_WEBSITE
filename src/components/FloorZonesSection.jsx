@@ -130,7 +130,7 @@ export default function FloorZonesSection() {
     <section
       id="zones"
       ref={sectionRef}
-      className="bg-bone-grid relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-x-clip"
+      className="bg-bone-grid relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl">
         {/* Header */}
@@ -151,7 +151,7 @@ export default function FloorZonesSection() {
         </div>
 
         {/* Filter Bar with Motion Shared Layout Pill */}
-        <div className="mt-8 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+        <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {CATEGORIES.map((cat) => {
             const active = selectedCat === cat;
             return (
@@ -181,7 +181,7 @@ export default function FloorZonesSection() {
         </div>
 
         {/* Mobile Horizontal Swipe Deck + Desktop Bento Grid */}
-        <div className="zones-grid-wrap mt-8 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-3 md:pb-0">
+        <div className="zones-grid-wrap mt-5 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
           <AnimatePresence mode="popLayout">
             {filteredZones.map((zone, idx) => {
               const isWide = selectedCat === "All Zones" && (idx === 0 || idx === 3);

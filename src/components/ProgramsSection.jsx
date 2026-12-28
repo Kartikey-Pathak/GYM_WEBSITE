@@ -87,13 +87,13 @@ export default function ProgramsSection() {
     <section
       id="programs"
       ref={containerRef}
-      className="bg-obsidian-grid relative py-18 sm:py-26 px-4 sm:px-6 lg:px-8 text-chalk border-t border-white/10 overflow-x-clip"
+      className="bg-obsidian-grid relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-chalk border-t border-white/10 overflow-x-clip"
     >
       {/* Left-to-Right Drifting Ghost Typography */}
       <div
         ref={ghostRef}
         aria-hidden="true"
-        className="pointer-events-none select-none whitespace-nowrap font-display text-[5.5rem] sm:text-[9.5rem] lg:text-[13rem] font-extrabold uppercase leading-none tracking-tight text-stroke-light mb-6 will-change-transform"
+        className="pointer-events-none select-none whitespace-nowrap font-display text-[4.5rem] sm:text-[7.5rem] lg:text-[10rem] font-extrabold uppercase leading-none tracking-tight text-chalk/[0.05] mb-4"
       >
         TRAINING PROGRAMS • HYPERTROPHY • IRON •
       </div>
@@ -132,7 +132,7 @@ export default function ProgramsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Desktop Sticky Left Index (Dojo Martial Arts Inspiration) */}
-          <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28">
+          <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-crimson-bright">
               <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
               Structured Training Tracks
@@ -190,14 +190,14 @@ export default function ProgramsSection() {
           </aside>
 
           {/* Scrolling Program Cards */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-8">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
             {TRAINING_PROGRAMS.map((prog) => {
               const isOpen = expandedId === prog.id;
               return (
                 <article
                   key={prog.id}
                   id={`program-card-${prog.id}`}
-                  className="fluid-surface fluid-card-dark overflow-hidden rounded-[1.75rem] border border-white/12 bg-obsidian-card shadow-2xl will-change-transform"
+                  className="fluid-surface fluid-card-dark overflow-hidden rounded-[1.75rem] border border-white/12 bg-obsidian-card shadow-2xl"
                 >
                   {/* Image Header */}
                   <div className="relative h-56 sm:h-68 w-full overflow-hidden">

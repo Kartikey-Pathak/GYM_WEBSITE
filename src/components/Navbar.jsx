@@ -2,10 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "motion/react";
 import { Flame, Dumbbell, Compass, Sparkles, PhoneCall, ArrowUpRight } from "lucide-react";
 import { useGym } from "./SmoothScrollProvider";
 import { GYM_INFO } from "@/data/gymData";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
   { id: "philosophy", num: "01", label: "About", href: "#philosophy" },
@@ -24,8 +28,70 @@ const MOBILE_DOCK = [
 export default function Navbar() {
   const { scrollTo, openTrialModal, activeSection, setActiveSection } = useGym();
   const headerRef = useRef(null);
-  const [scrolled, setScrolled] = useState(false);
+  const barRef = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      if (!barRef.current) return;
+
+      mm.add("(min-width: 768px)", () => {
+        gsap.fromTo(
+          barRef.current,
+          {
+            scale: 1,
+            y: 0,
+            borderRadius: "0px",
+            backgroundColor: "rgba(10, 10, 11, 0.72)",
+          },
+          {
+            scale: 0.9,
+            y: 12,
+            borderRadius: "32px",
+            backgroundColor: "rgba(10, 10, 11, 0.92)",
+            transformOrigin: "50% 0%",
+            ease: "none",
+            scrollTrigger: {
+              start: 0,
+              end: 360,
+              scrub: true,
+            },
+          }
+        );
+      });
+
+      mm.add("(max-width: 767px)", () => {
+        gsap.fromTo(
+          barRef.current,
+          {
+            scale: 1,
+            y: 0,
+            borderRadius: "0px",
+            backgroundColor: "rgba(10, 10, 11, 0.78)",
+          },
+          {
+            scale: 0.94,
+            y: 8,
+            borderRadius: "30px",
+            backgroundColor: "rgba(10, 10, 11, 0.94)",
+            transformOrigin: "50% 0%",
+            ease: "none",
+            scrollTrigger: {
+              start: 0,
+              end: 280,
+              scrub: true,
+            },
+          }
+        );
+      });
+    });
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -47,15 +113,6 @@ export default function Navbar() {
       window.removeEventListener("keydown", handleKey);
     };
   }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const sectionIds = ["hero", "philosophy", "zones", "programs", "split-lab", "reviews", "faq"];
@@ -102,26 +159,19 @@ export default function Navbar() {
       </AnimatePresence>
 
       {/* Unique Architectural Command Header */}
-      <header
-        ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "pt-2 px-2.5 sm:px-6" : "pt-3 sm:pt-4 px-3 sm:px-8"
-        }`}
-      >
+      <header ref={headerRef} className="fixed top-0 left-0 right-0 z-50">
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-2xl px-3 sm:px-4 py-2 transition-colors duration-300 ${
-            scrolled
-              ? "bg-obsidian/96 lg:bg-obsidian/92 lg:backdrop-blur-md border border-white/14 shadow-[0_14px_36px_rgba(0,0,0,0.4)]"
-              : "bg-obsidian/90 lg:bg-obsidian/80 lg:backdrop-blur-md border border-white/12 shadow-[0_10px_28px_rgba(0,0,0,0.22)]"
-          }`}
+          ref={barRef}
+          className="w-full overflow-hidden will-change-transform ring-1 ring-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.28)]"
         >
+          <div className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-2 px-4 sm:px-5 lg:px-4 py-2 lg:py-2.5">
           {/* Left: Architectural Brand Lockup */}
           <button
             type="button"
             onClick={() => handleNav("#hero", "hero")}
             className="group flex items-center gap-2.5 text-left min-w-0 shrink-0"
           >
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-xl border border-crimson/70 bg-black shrink-0 shadow-[0_0_16px_rgba(220,38,38,0.28)]">
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-crimson/70 bg-black shrink-0 shadow-[0_0_16px_rgba(220,38,38,0.28)]">
               <Image
                 src="/logo.jpeg"
                 alt="Powerhouse Gym Logo"
@@ -152,26 +202,26 @@ export default function Navbar() {
           {/* Center: Beveled Architectural Index Rail (Desktop) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center rounded-xl border border-white/10 bg-black/50 p-1"
+            className="hidden lg:flex items-center rounded-full border border-white/12 bg-black/35 p-0.5"
           >
             {NAV_LINKS.map((item, idx) => {
               const active = activeSection === item.id;
               return (
                 <div key={item.id} className="flex items-center">
-                  {idx > 0 && <span className="h-4 w-px bg-white/10 mx-0.5" />}
+                  {idx > 0 && <span className="h-3.5 w-px bg-white/10 mx-0.5" />}
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleNav(item.href, item.id)}
-                    className={`fluid-surface fluid-crimson relative flex items-baseline gap-1.5 rounded-lg px-3.5 py-2 transition-colors ${
-                      active ? "text-chalk" : "text-zinc-300 hover:text-chalk"
+                    className={`fluid-surface fluid-crimson relative flex items-baseline gap-1.5 rounded-full px-3 py-1.5 transition-colors ${
+                      active ? "text-chalk" : "text-zinc-200 hover:text-chalk"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="desktop-nav-active-bg"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 z-[1] rounded-lg bg-white/10 border border-white/15"
+                        className="absolute inset-0 z-[1] rounded-full bg-white/12 border border-white/16"
                       />
                     )}
                     <span className="font-mono text-[9px] tracking-widest text-crimson-bright font-semibold">
@@ -191,7 +241,7 @@ export default function Navbar() {
             <motion.a
               href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
               whileTap={{ scale: 0.95 }}
-              className="fluid-surface fluid-crimson hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.04] px-3.5 py-2 font-display text-sm font-bold uppercase tracking-[0.1em] text-zinc-200 hover:border-crimson hover:text-chalk transition-colors"
+              className="fluid-surface fluid-crimson hidden xl:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-display text-sm font-bold uppercase tracking-[0.1em] text-zinc-200 hover:border-crimson hover:text-chalk transition-colors"
             >
               <PhoneCall className="h-3.5 w-3.5 text-crimson-bright" />
               <span>79059 09427</span>
@@ -205,7 +255,7 @@ export default function Navbar() {
                 openTrialModal("Free Day Pass & Floor Tour");
               }}
               data-cursor="BOOK"
-              className="fluid-surface fluid-chalk inline-flex items-center gap-2 rounded-xl bg-crimson px-3.5 sm:px-5 py-2 sm:py-2.5 font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_6px_22px_rgba(220,38,38,0.4)] transition-colors"
+              className="fluid-surface fluid-chalk inline-flex items-center gap-2 rounded-full bg-crimson px-4 sm:px-5 py-2 sm:py-2.5 font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_6px_22px_rgba(220,38,38,0.4)] transition-colors"
             >
               <span>Join Us</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -217,7 +267,7 @@ export default function Navbar() {
               aria-label="Toggle Menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="fluid-surface fluid-crimson lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-chalk"
+              className="fluid-surface fluid-crimson lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/18 bg-white/10 text-chalk"
             >
               <span className="relative flex h-3.5 w-4 flex-col justify-between">
                 <span
@@ -238,6 +288,7 @@ export default function Navbar() {
               </span>
             </motion.button>
           </div>
+          </div>
         </div>
 
         {/* Mobile Fullscreen Architectural Drawer */}
@@ -248,7 +299,7 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 360, damping: 30 }}
-              className="lg:hidden mx-auto mt-2 max-w-7xl rounded-2xl border border-white/14 bg-obsidian/98 p-4 shadow-2xl"
+              className="lg:hidden mx-3 mt-4 rounded-3xl border border-white/16 bg-obsidian/96 p-4 shadow-2xl"
             >
               <div className="flex flex-col gap-1.5">
                 {NAV_LINKS.map((item, idx) => {
@@ -307,7 +358,7 @@ export default function Navbar() {
 
       {/* Mobile Ergonomic Bottom Capsule Dock */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
-        <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-2xl border border-white/16 bg-obsidian/96 p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
+        <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-full border border-white/18 bg-obsidian/94 p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
           {MOBILE_DOCK.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
@@ -317,15 +368,15 @@ export default function Navbar() {
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={() => handleNav(item.href, item.id)}
-                className={`fluid-surface fluid-crimson relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-2 transition-colors ${
-                  active ? "text-chalk" : "text-zinc-400"
+                className={`fluid-surface fluid-crimson relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 transition-colors ${
+                  active ? "text-chalk" : "text-zinc-300"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-dock-active"
                     transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 z-[1] rounded-xl bg-white/12 border border-white/15"
+                    className="absolute inset-0 z-[1] rounded-full bg-white/14 border border-white/18"
                   />
                 )}
                 <Icon className={`relative z-10 h-4 w-4 ${active ? "text-crimson-bright" : ""}`} />
@@ -340,7 +391,7 @@ export default function Navbar() {
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={() => openTrialModal("Free Trial Session")}
-            className="fluid-surface fluid-chalk flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2.5 font-display text-sm font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_4px_16px_rgba(220,38,38,0.45)]"
+            className="fluid-surface fluid-chalk flex items-center gap-1.5 rounded-full bg-crimson px-4 py-2.5 font-display text-sm font-extrabold uppercase tracking-[0.1em] text-chalk shadow-[0_4px_16px_rgba(220,38,38,0.45)]"
           >
             <Flame className="h-3.5 w-3.5" />
             <span>Trial</span>

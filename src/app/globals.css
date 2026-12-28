@@ -29,7 +29,7 @@
     background-color: #f4f3ef;
     color: #0a0a0b;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 

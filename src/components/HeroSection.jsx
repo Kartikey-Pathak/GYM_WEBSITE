@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "motion/react";
 import { Star, MapPin, Clock, ArrowUpRight, Play, Film, PhoneCall } from "lucide-react";
-import KineticGymReel from "./KineticGymReel";
 import { useGym } from "./SmoothScrollProvider";
 import { GYM_INFO } from "@/data/gymData";
 
@@ -89,7 +89,7 @@ export default function HeroSection() {
             },
             {
               scale: 0.9,
-              borderRadius: "36px",
+              borderRadius: "48px",
               transformOrigin: "50% 92%",
               ease: "none",
               scrollTrigger: {
@@ -112,7 +112,7 @@ export default function HeroSection() {
             },
             {
               scale: 0.94,
-              borderRadius: "22px",
+              borderRadius: "34px",
               transformOrigin: "50% 92%",
               ease: "none",
               scrollTrigger: {
@@ -137,7 +137,7 @@ export default function HeroSection() {
     <section
       id="hero"
       ref={sectionRef}
-      className="bg-bone-grid relative pb-8 sm:pb-12 overflow-x-clip"
+      className="bg-bone-grid relative pb-6 sm:pb-8 overflow-x-clip"
     >
       {/* Full-Screen Scroll-Shrink Wrapper */}
       <div ref={triggerRef} className="w-full">
@@ -146,9 +146,16 @@ export default function HeroSection() {
           className="relative min-h-[100svh] w-full overflow-hidden bg-obsidian text-chalk flex flex-col justify-between will-change-transform"
         >
           {/* Media Layer */}
-          <div ref={bgRef} className="absolute inset-0 will-change-transform">
+          <div ref={bgRef} className="absolute inset-0">
             {heroMode === "cinema" ? (
-              <KineticGymReel variant="background" />
+              <Image
+                src="/hero-athlete.jpg"
+                alt="Powerhouse Gym Varanasi athlete training with battle ropes"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center opacity-90"
+              />
             ) : (
               <video
                 key="hero-reel"
@@ -173,7 +180,7 @@ export default function HeroSection() {
             />
           </div>
 
-          {/* Top Bar (padded cleanly below floating Navbar) */}
+          {/* Top Bar (padded cleanly below full-width initial Navbar) */}
           <div className="relative z-10 mx-auto w-full max-w-7xl flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-8 pt-20 sm:pt-24">
             <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-3 sm:px-3.5 py-1.5">
               <span className="flex items-center gap-1 text-amber-400">
@@ -248,7 +255,7 @@ export default function HeroSection() {
           </div>
 
           {/* Clean Bottom Action Row */}
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 pb-24 md:pb-12">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 pb-22 md:pb-9">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
               <p className="hero-stagger max-w-sm text-sm sm:text-base leading-relaxed text-zinc-300">
                 Unisex strength, cardio &amp; coaching sanctuary in Varanasi.
@@ -283,13 +290,13 @@ export default function HeroSection() {
       </div>
 
       {/* Varanasi Floating Command Strip */}
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 mt-4 sm:mt-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-black/10 bg-black/10 shadow-sm">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 mt-3 sm:mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[1.75rem] border border-black/10 bg-black/10 shadow-sm">
           <a
             href={GYM_INFO.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-4 sm:p-5 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
           >
             <MapPin className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
             <div>
@@ -302,7 +309,7 @@ export default function HeroSection() {
             </div>
           </a>
 
-          <div className="fluid-surface fluid-card-dark flex items-start gap-3 bg-obsidian p-4 sm:p-5 text-chalk">
+          <div className="fluid-surface fluid-card-dark flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk">
             <Clock className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
             <div>
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
@@ -317,7 +324,7 @@ export default function HeroSection() {
 
           <a
             href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-4 sm:p-5 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
           >
             <PhoneCall className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
             <div>
@@ -335,7 +342,7 @@ export default function HeroSection() {
             href={GYM_INFO.googleReviewsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-4 sm:p-5 text-chalk transition-colors"
+            className="fluid-surface fluid-card-dark group flex items-start gap-3 bg-obsidian p-3.5 sm:p-4 text-chalk transition-colors"
           >
             <Star className="h-4 w-4 fill-amber-400 text-amber-400 shrink-0 mt-0.5" />
             <div>

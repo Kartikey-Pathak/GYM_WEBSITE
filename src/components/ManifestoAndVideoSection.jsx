@@ -26,7 +26,7 @@ export default function ManifestoAndVideoSection() {
   const parallaxImgRef = useRef(null);
   const videoRef = useRef(null);
 
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [activeChapter, setActiveChapter] = useState(0);
 
@@ -246,19 +246,19 @@ export default function ManifestoAndVideoSection() {
     <section
       id="philosophy"
       ref={sectionRef}
-      className="bg-bone-grid relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-black/10"
+      className="bg-bone-grid relative overflow-hidden py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-black/10"
     >
       {/* Opposing Scrubbed Ghost Typography */}
-      <div className="mb-6 space-y-1 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+      <div className="mb-3 space-y-0.5 overflow-hidden pointer-events-none select-none" aria-hidden="true">
         <div
           ref={ghostLeftRef}
-          className="whitespace-nowrap font-display text-[5rem] sm:text-[9.5rem] lg:text-[12.5rem] font-extrabold uppercase leading-[0.88] tracking-tight text-stroke-dark will-change-transform"
+          className="whitespace-nowrap font-display text-[4rem] sm:text-[7rem] lg:text-[9.5rem] font-extrabold uppercase leading-[0.9] tracking-tight text-obsidian/[0.06]"
         >
           INTEGRITY • DISCIPLINE • CONSISTENCY •
         </div>
         <div
           ref={ghostRightRef}
-          className="whitespace-nowrap font-display text-[5rem] sm:text-[9.5rem] lg:text-[12.5rem] font-extrabold uppercase leading-[0.88] tracking-tight text-stroke-dark opacity-70 will-change-transform"
+          className="whitespace-nowrap font-display text-[4rem] sm:text-[7rem] lg:text-[9.5rem] font-extrabold uppercase leading-[0.9] tracking-tight text-obsidian/[0.05]"
         >
           VARANASI • STRENGTH • CONDITIONING •
         </div>
@@ -310,12 +310,12 @@ export default function ManifestoAndVideoSection() {
         </div>
 
         {/* Widescreen Interactive Cinema Reel */}
-        <div ref={reelWrapRef} className="mt-12 sm:mt-16 will-change-transform">
+        <div ref={reelWrapRef} className="mt-8 sm:mt-11 will-change-transform">
           <KineticGymReel variant="showcase" />
         </div>
 
         {/* Dual-Lens Feature: Real Chitaipur Video Tour + Iron Craft Editorial Shot */}
-        <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <div className="mt-5 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
           {/* Interactive Real Floor Tour Video Card */}
           <div
             ref={dualLeftRef}
@@ -324,7 +324,8 @@ export default function ManifestoAndVideoSection() {
             <video
               ref={videoRef}
               src={TOUR_VIDEO_SRC}
-              preload="metadata"
+              poster="/gym1.webp"
+              preload="none"
               loop
               muted
               playsInline
@@ -423,7 +424,7 @@ export default function ManifestoAndVideoSection() {
       </div>
 
       {/* Continuous Velocity Strip (Pure GPU CSS Marquee) */}
-      <div className="mt-14 sm:mt-20 border-y border-black/12 bg-obsidian py-3.5 overflow-hidden">
+      <div className="mt-10 sm:mt-14 border-y border-black/12 bg-obsidian py-3 overflow-hidden">
         <div className="animate-marquee flex w-max items-center gap-8 whitespace-nowrap">
           {[...Array(2)].map((_, loopIdx) => (
             <div key={loopIdx} className="flex items-center gap-8">

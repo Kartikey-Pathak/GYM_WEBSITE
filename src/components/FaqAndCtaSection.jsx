@@ -129,7 +129,7 @@ export default function FaqAndCtaSection() {
       <section
         id="faq"
         ref={faqSectionRef}
-        className="bg-bone-grid relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-black/10 overflow-x-clip"
+        className="bg-bone-grid relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-black/10 overflow-x-clip"
       >
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -147,13 +147,13 @@ export default function FaqAndCtaSection() {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Accordion */}
             <div className="lg:col-span-7 divide-y divide-black/12 border-y border-black/12">
               {FAQ_ITEMS.map((item, idx) => {
                 const isOpen = openIdx === idx;
                 return (
-                  <div key={item.q} className="faq-row-anim py-4 sm:py-5">
+                  <div key={item.q} className="faq-row-anim py-3.5 sm:py-4">
                     <button
                       type="button"
                       onClick={() => setOpenIdx(isOpen ? -1 : idx)}
@@ -233,7 +233,7 @@ export default function FaqAndCtaSection() {
       {/* Full-Bleed Trial CTA Banner (Dojo Martial Arts Inspiration) */}
       <section
         ref={ctaSectionRef}
-        className="relative overflow-hidden bg-obsidian text-chalk py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-t border-white/10"
+        className="relative overflow-hidden bg-obsidian text-chalk py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-white/10"
       >
         <div ref={ctaBgRef} className="absolute inset-0 opacity-35 will-change-transform">
           <Image
@@ -283,9 +283,9 @@ export default function FaqAndCtaSection() {
       </section>
 
       {/* Architectural Footer */}
-      <footer className="bg-[#070708] text-chalk border-t border-white/10 pt-14 pb-28 md:pb-12 px-4 sm:px-6 lg:px-8">
+      <footer className="bg-[#070708] text-chalk border-t border-white/10 pt-10 pb-24 md:pb-8 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
             <div className="md:col-span-5">
               <div className="flex items-center gap-3">
                 <div className="relative h-12 w-12 overflow-hidden rounded-full border border-crimson/70">

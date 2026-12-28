@@ -17,7 +17,7 @@ export default function HomePage() {
       <ScrollProgressBar />
       <CustomCursor />
       <Navbar />
-      <main className="relative overflow-x-hidden">
+      <main className="relative overflow-x-clip">
         <HeroSection />
         <ManifestoAndVideoSection />
         <FloorZonesSection />
