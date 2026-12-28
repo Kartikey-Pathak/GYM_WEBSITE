@@ -103,7 +103,8 @@ export default function CustomCursor() {
       }
 
       const interactive = Boolean(
-        target || e.target?.closest?.("button, a, [role='button']")
+        target ||
+          e.target?.closest?.("button, a, [role='button'], [data-cursor-rotate]")
       );
       if (interactive !== lastInteractive) {
         lastInteractive = interactive;

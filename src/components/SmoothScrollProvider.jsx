@@ -32,20 +32,16 @@ export default function SmoothScrollProvider({ children }) {
     // Prevent mobile URL-bar resize events from triggering costly ScrollTrigger.refresh()
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isTouchDevice =
-      typeof window !== "undefined" &&
-      window.matchMedia("(pointer: coarse)").matches;
-
-    // Keep native 120Hz hardware scrolling on touch devices; run Lenis on desktop wheel
-    if (prefersReduced || isTouchDevice) return;
-
     const lenis = new Lenis({
-      lerp: 0.14,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 1,
+      wheelMultiplier: 0.95,
+      syncTouch: false,
+      autoRaf: false,
+      anchors: true,
+      overscroll: true,
+      allowNestedScroll: true,
+      respectReducedMotion: true,
     });
 
     lenisRef.current = lenis;
@@ -105,7 +101,11 @@ export default function SmoothScrollProvider({ children }) {
     if (!el) return;
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -20, duration: 0.95 });
+      lenisRef.current.scrollTo(el, {
+        offset: -20,
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
     } else {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }

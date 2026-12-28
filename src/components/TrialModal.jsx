@@ -87,6 +87,7 @@ export default function TrialModal() {
                 resetAndClose();
               }
             }}
+            data-lenis-prevent
             className="relative z-10 flex flex-col w-full max-w-md min-h-[70svh] sm:min-h-0 max-h-[88svh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] border border-white/12 bg-[#0c0c0e] px-6 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-7 text-chalk shadow-2xl"
           >
             {/* Mobile drag handle */}

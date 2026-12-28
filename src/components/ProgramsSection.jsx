@@ -128,23 +128,33 @@ export default function ProgramsSection() {
               );
             })}
           </div>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={() => openTrialModal("Program Counseling")}
+            className="fluid-surface fluid-chalk mt-4 inline-flex items-center gap-2 rounded-full bg-crimson px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-chalk shadow-[0_6px_18px_rgba(220,38,38,0.35)]"
+          >
+            <span>Consult With A Coach</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </motion.button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Desktop Sticky Left Index (Dojo Martial Arts Inspiration) */}
-          <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Desktop Sticky Left Index */}
+          <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-20 lg:self-start">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-crimson-bright">
               <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
               Structured Training Tracks
             </span>
-            <h2 className="mt-3 font-display text-6xl font-extrabold uppercase leading-[0.92] tracking-tight text-chalk">
+            <h2 className="mt-2 font-display text-5xl xl:text-6xl font-extrabold uppercase leading-[0.92] tracking-tight text-chalk">
               <ScrollTypeText text="Programs" speed={42} />
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+            <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-zinc-400">
               Structured training tracks paired with live floor coaching.
             </p>
 
-            <div className="mt-8 space-y-2 border-l border-white/12 pl-5">
+            <div className="mt-5 space-y-0.5 border-l border-white/12 pl-4">
               {TRAINING_PROGRAMS.map((prog, idx) => {
                 const active = activeIdx === idx;
                 return (
@@ -152,25 +162,25 @@ export default function ProgramsSection() {
                     key={prog.id}
                     type="button"
                     onClick={() => jumpToProgram(prog.id, idx)}
-                    className={`group flex w-full items-center justify-between py-2 text-left transition-all ${
+                    className={`group flex w-full items-center justify-between gap-3 py-1.5 text-left transition-all ${
                       active ? "text-chalk translate-x-1" : "text-zinc-500 hover:text-zinc-200"
                     }`}
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`font-mono text-xs ${
+                        className={`font-mono text-[11px] shrink-0 ${
                           active ? "text-crimson-bright font-bold" : "text-zinc-600"
                         }`}
                       >
                         {prog.id}
                       </span>
-                      <span className="font-display text-2xl font-bold uppercase tracking-wide">
+                      <span className="font-display text-lg xl:text-xl font-bold uppercase tracking-wide truncate">
                         {prog.name}
                       </span>
                     </span>
                     <span
-                      className={`h-1.5 w-6 rounded-full transition-all ${
-                        active ? "bg-crimson w-8" : "bg-white/10 group-hover:bg-white/30"
+                      className={`h-1.5 shrink-0 rounded-full transition-all ${
+                        active ? "bg-crimson w-7" : "bg-white/10 w-5 group-hover:bg-white/30"
                       }`}
                     />
                   </button>
@@ -182,10 +192,10 @@ export default function ProgramsSection() {
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={() => openTrialModal("Program Counseling")}
-              className="fluid-surface fluid-chalk mt-8 inline-flex items-center gap-2.5 rounded-full bg-crimson px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-chalk shadow-[0_8px_24px_rgba(220,38,38,0.4)] transition-colors"
+              className="fluid-surface fluid-chalk mt-5 inline-flex items-center gap-2 rounded-full bg-crimson px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-chalk shadow-[0_8px_24px_rgba(220,38,38,0.4)] transition-colors"
             >
               <span>Consult With A Coach</span>
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </motion.button>
           </aside>
 

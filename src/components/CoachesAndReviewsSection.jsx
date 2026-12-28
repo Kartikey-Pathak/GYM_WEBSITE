@@ -162,11 +162,10 @@ export default function CoachesAndReviewsSection() {
         {/* 4-Card Coaching Pillars Grid / Mobile Swipe Strip */}
         <div className="pillars-grid-wrap mt-7 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
           {COACHING_PILLARS.map((pillar) => (
-            <motion.div
+            <div
               key={pillar.code}
-              whileHover={{ y: -5 }}
-              whileTap={{ scale: 0.98 }}
-              className="pillar-card-anim fluid-surface fluid-card-dark group relative snap-center shrink-0 w-[78vw] sm:w-[44vw] md:w-auto overflow-hidden rounded-[1.5rem] border border-white/12 bg-obsidian-card"
+              data-cursor-rotate="true"
+              className="pillar-card-anim fluid-surface fluid-card-subtle group relative snap-center shrink-0 w-[78vw] sm:w-[44vw] md:w-auto overflow-hidden rounded-[1.5rem] border border-white/12 bg-obsidian-card"
             >
               <div className="relative h-56 w-full overflow-hidden">
                 <Image
@@ -174,7 +173,7 @@ export default function CoachesAndReviewsSection() {
                   alt={pillar.title}
                   fill
                   sizes="(max-width: 768px) 78vw, 300px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-obsidian-card via-obsidian-card/30 to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-crimson-bright">
@@ -190,7 +189,7 @@ export default function CoachesAndReviewsSection() {
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400">{pillar.detail}</p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 

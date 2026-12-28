@@ -284,6 +284,7 @@ export default function FloorZonesSection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              data-lenis-prevent
               className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
             >
               <button
