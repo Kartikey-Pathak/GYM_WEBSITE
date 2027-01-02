@@ -285,14 +285,14 @@ export default function FloorZonesSection() {
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               data-lenis-prevent
-              className="relative z-10 w-full max-w-4xl max-h-[90svh] overflow-y-auto overflow-x-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
+              className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
             >
               <button
                 type="button"
                 aria-label="Close lightbox"
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => setLightboxIdx(null)}
-                className="fluid-surface fluid-crimson absolute right-3.5 top-3.5 sm:right-5 sm:top-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-chalk transition-colors"
+                className="fluid-surface fluid-crimson absolute right-3.5 top-3.5 sm:right-5 sm:top-5 z-30 inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-chalk transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -311,12 +311,12 @@ export default function FloorZonesSection() {
                     stepLightbox(-1);
                   }
                 }}
-                className="grid grid-cols-1 md:grid-cols-12 items-stretch cursor-grab active:cursor-grabbing touch-pan-y"
+                className="grid grid-cols-1 md:grid-cols-12 items-stretch cursor-grab active:cursor-grabbing touch-none"
               >
-                {/* Draggable Photo Stage (explicit mobile height + absolute inset-0 so image is always visible) */}
+                {/* Draggable Photo Stage */}
                 <div
                   data-cursor="DRAG"
-                  className="relative md:col-span-7 h-[280px] sm:h-[360px] md:h-auto md:min-h-[460px] overflow-hidden bg-black"
+                  className="relative md:col-span-7 h-[220px] sm:h-[280px] md:h-auto md:min-h-[450px] overflow-hidden bg-black"
                 >
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -340,40 +340,45 @@ export default function FloorZonesSection() {
                   </AnimatePresence>
 
                   {/* Subtle Drag Hint Pill */}
-                  <div className="pointer-events-none absolute left-3.5 bottom-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">
+                  <div className="pointer-events-none absolute left-3.5 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">
                     <MoveHorizontal className="h-3 w-3 text-crimson-bright" />
                     <span>{isDraggingLightbox ? "Release To Switch" : "Drag To Switch"}</span>
                   </div>
                 </div>
 
-                {/* Info Panel */}
-                <div className="md:col-span-5 p-5 sm:p-8 flex flex-col justify-between">
+                {/* Info Panel (Compact non-scrolling mobile alignment) */}
+                <div className="md:col-span-5 p-4 sm:p-7 flex flex-col justify-between">
                   <div className="md:pr-10">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson-bright">
                       {activeZone.tag} • {activeZone.category}
                     </span>
-                    <h3 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold uppercase text-chalk leading-none">
+                    <h3 className="mt-1.5 font-display text-2xl sm:text-4xl font-extrabold uppercase text-chalk leading-none">
                       {activeZone.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                    <p className="mt-2 sm:mt-3 text-xs sm:text-sm leading-relaxed text-zinc-300">
                       {activeZone.description}
                     </p>
-                    <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">
-                        Key Equipment & Highlights
+                    <div className="mt-3 sm:mt-4 border-t border-white/10 pt-3">
+                      <span className="font-mono text-[9.5px] uppercase tracking-widest text-zinc-400 block mb-2">
+                        Highlights
                       </span>
-                      {activeZone.specs.map((spec) => (
-                        <div key={spec} className="flex items-center gap-2 text-xs text-zinc-200">
-                          <span className="h-1.5 w-1.5 rounded-full bg-crimson shrink-0" />
-                          <span>{spec}</span>
-                        </div>
-                      ))}
+                      <div className="flex flex-wrap gap-1.5 md:flex-col md:gap-2">
+                        {activeZone.specs.map((spec) => (
+                          <div
+                            key={spec}
+                            className="inline-flex md:flex items-center gap-1.5 rounded-full md:rounded-none border border-white/12 md:border-0 bg-white/[0.04] md:bg-transparent px-2.5 py-1 md:p-0 text-[11px] md:text-xs text-zinc-200"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-crimson shrink-0" />
+                            <span>{spec}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
                   <div
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="mt-6 flex items-center justify-between pt-4 border-t border-white/10"
+                    className="mt-4 sm:mt-6 flex items-center justify-between pt-3 sm:pt-4 border-t border-white/10"
                   >
                     <span className="font-mono text-xs text-zinc-400">
                       {String(lightboxIdx + 1).padStart(2, "0")} / {String(filteredZones.length).padStart(2, "0")}
@@ -384,7 +389,7 @@ export default function FloorZonesSection() {
                         whileTap={{ scale: 0.9 }}
                         aria-label="Previous zone"
                         onClick={() => stepLightbox(-1)}
-                        className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
+                        className="fluid-surface fluid-crimson inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </motion.button>
@@ -393,7 +398,7 @@ export default function FloorZonesSection() {
                         whileTap={{ scale: 0.9 }}
                         aria-label="Next zone"
                         onClick={() => stepLightbox(1)}
-                        className="fluid-surface fluid-crimson inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
+                        className="fluid-surface fluid-crimson inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-crimson transition-colors"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </motion.button>
