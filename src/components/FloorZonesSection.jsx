@@ -285,80 +285,80 @@ export default function FloorZonesSection() {
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               data-lenis-prevent
-              className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
+              className="relative z-10 w-full max-w-4xl max-h-[90svh] overflow-y-auto overflow-x-hidden rounded-[2rem] border border-white/15 bg-obsidian text-chalk shadow-2xl select-none"
             >
               <button
                 type="button"
                 aria-label="Close lightbox"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => setLightboxIdx(null)}
                 className="fluid-surface fluid-crimson absolute right-3.5 top-3.5 sm:right-5 sm:top-5 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-chalk transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-                {/* Draggable Photo Stage */}
+              <motion.div
+                drag="x"
+                dragConstraints={{ left: -120, right: 120 }}
+                dragElastic={0.22}
+                dragSnapToOrigin
+                onDragStart={() => setIsDraggingLightbox(true)}
+                onDragEnd={(_, info) => {
+                  setIsDraggingLightbox(false);
+                  if (info.offset.x < -36 || info.velocity.x < -220) {
+                    stepLightbox(1);
+                  } else if (info.offset.x > 36 || info.velocity.x > 220) {
+                    stepLightbox(-1);
+                  }
+                }}
+                className="grid grid-cols-1 md:grid-cols-12 items-stretch cursor-grab active:cursor-grabbing touch-pan-y"
+              >
+                {/* Draggable Photo Stage (explicit mobile height + absolute inset-0 so image is always visible) */}
                 <div
                   data-cursor="DRAG"
-                  className="relative md:col-span-7 aspect-[4/3] md:aspect-auto md:min-h-[440px] overflow-hidden bg-black"
+                  className="relative md:col-span-7 h-[280px] sm:h-[360px] md:h-auto md:min-h-[460px] overflow-hidden bg-black"
                 >
-                  <motion.div
-                    drag="x"
-                    dragConstraints={{ left: -140, right: 140 }}
-                    dragElastic={0.25}
-                    dragSnapToOrigin
-                    onDragStart={() => setIsDraggingLightbox(true)}
-                    onDragEnd={(_, info) => {
-                      setIsDraggingLightbox(false);
-                      if (info.offset.x < -38 || info.velocity.x < -240) {
-                        stepLightbox(1);
-                      } else if (info.offset.x > 38 || info.velocity.x > 240) {
-                        stepLightbox(-1);
-                      }
-                    }}
-                    className="relative h-full w-full cursor-grab active:cursor-grabbing touch-pan-y"
-                  >
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={activeZone.id}
-                        initial={{ opacity: 0, scale: 1.02 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
-                        className="relative h-full w-full"
-                      >
-                        <Image
-                          src={activeZone.image}
-                          alt={activeZone.title}
-                          fill
-                          draggable={false}
-                          sizes="(max-width: 768px) 100vw, 600px"
-                          className="object-cover pointer-events-none select-none"
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                  </motion.div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeZone.id}
+                      initial={{ opacity: 0, scale: 1.02 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={activeZone.image}
+                        alt={activeZone.title}
+                        fill
+                        priority
+                        draggable={false}
+                        sizes="(max-width: 768px) 100vw, 600px"
+                        className="object-cover pointer-events-none select-none"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
 
                   {/* Subtle Drag Hint Pill */}
-                  <div className="pointer-events-none absolute left-3.5 bottom-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">
+                  <div className="pointer-events-none absolute left-3.5 bottom-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">
                     <MoveHorizontal className="h-3 w-3 text-crimson-bright" />
-                    <span>{isDraggingLightbox ? "Release To Switch" : "Drag Photo"}</span>
+                    <span>{isDraggingLightbox ? "Release To Switch" : "Drag To Switch"}</span>
                   </div>
                 </div>
 
                 {/* Info Panel */}
                 <div className="md:col-span-5 p-5 sm:p-8 flex flex-col justify-between">
-                  <div className="pr-10 md:pr-12">
+                  <div className="md:pr-10">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson-bright">
                       {activeZone.tag} • {activeZone.category}
                     </span>
                     <h3 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold uppercase text-chalk leading-none">
                       {activeZone.title}
                     </h3>
-                    <p className="mt-3.5 text-sm leading-relaxed text-zinc-300">
+                    <p className="mt-3 text-sm leading-relaxed text-zinc-300">
                       {activeZone.description}
                     </p>
-                    <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
+                    <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
                       <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">
                         Key Equipment & Highlights
                       </span>
@@ -371,9 +371,12 @@ export default function FloorZonesSection() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/10">
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="mt-6 flex items-center justify-between pt-4 border-t border-white/10"
+                  >
                     <span className="font-mono text-xs text-zinc-400">
-                      0{lightboxIdx + 1} / 0{filteredZones.length}
+                      {String(lightboxIdx + 1).padStart(2, "0")} / {String(filteredZones.length).padStart(2, "0")}
                     </span>
                     <div className="flex items-center gap-2">
                       <motion.button
@@ -397,7 +400,7 @@ export default function FloorZonesSection() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         )}

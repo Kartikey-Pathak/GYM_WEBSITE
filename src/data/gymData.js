@@ -10,7 +10,7 @@ export const GYM_INFO = {
   city: "Varanasi, UP 221106",
   hours: "Mon – Sat: 05:30 AM – 10:00 PM | Sun: 06:00 AM – 12:00 PM",
   shortHours: "05:30 AM – 10:00 PM",
-  phones: ["+91 79059 09427", "+91 92191 52132"],
+  phones: ["+91 79059 09427", "+91 96964 00253"],
   whatsappDigits: "917905909427",
   instagram: "@powerhouse_gym_official",
   instagramUrl: "https://www.instagram.com/powerhouse_gym_official/",
@@ -101,6 +101,36 @@ export const FLOOR_ZONES = [
     description:
       "Diagonal steel-and-glass entrance separating the consultation reception from the active training floor.",
   },
+  {
+    id: "zone-daylight-turf",
+    category: "Strength Floor",
+    title: "Plate-Loaded & Turf Window",
+    image: "/WhatsApp Image 2027-01-02 at 7.52.56 PM.jpeg",
+    tag: "ZONE 09",
+    specs: ["Incline Plate Press", "Daylight Window Turf", "Cable Crossover"],
+    description:
+      "Sunlit heavy plate-loaded pressing bay opening straight onto the green turf beside floor-to-ceiling windows.",
+  },
+  {
+    id: "zone-dumbbell-bay",
+    category: "Free Weights",
+    title: "Preacher Curl & Dumbbell Bay",
+    image: "/WhatsApp Image 2027-01-02 at 7.52.58 PM.jpeg",
+    tag: "ZONE 10",
+    specs: ["Preacher Curl Bench", "Full Rubber Dumbbell Run", "Triangular LED Bay"],
+    description:
+      "Dedicated arm isolation and free-weight dumbbell rack lined against our 'No Luck. Just Reps.' feature wall.",
+  },
+  {
+    id: "zone-power-meal",
+    category: "Front Lounge",
+    title: "Power Meal Nutrition Desk",
+    image: "/WhatsApp Image 2027-01-02 at 7.52.57 PM.jpeg",
+    tag: "ZONE 11",
+    specs: ["On-Site Power Meal Bar", "High-Protein Fresh Food", "Reception & Check-In"],
+    description:
+      "Fuel right after your session with real, high-protein meals from the Power Meal counter beside reception.",
+  },
 ];
 
 export const TRAINING_PROGRAMS = [
@@ -179,15 +209,15 @@ export const TRAINING_PROGRAMS = [
     audience: "Hardgainers & Lean Bulk",
     schedule: "Custom Check-Ins Included",
     intensity: 79,
-    focus: ["Practical Indian Meal Plans", "Compound Mass Builders", "Recovery Tracking"],
+    focus: ["On-Site Power Meal Bar", "Practical Indian Meal Plans", "Compound Mass Builders"],
     summary:
-      "No crash shakes or unsustainable gimmicks—practical Indian high-protein meal structuring paired with compound strength training.",
+      "Practical Indian high-protein meal structuring—plus fresh high-protein bowls at our on-site Power Meal desk—paired with compound lifting.",
     blueprint: [
       "Personalized calorie & protein target roadmap",
-      "Budget-friendly home + tiffin nutrition swaps",
+      "Post-workout fuel at our Power Meal counter",
       "Low-volume, high-tension hypertrophy sessions",
     ],
-    image: "/gym5.webp",
+    image: "/WhatsApp Image 2027-01-02 at 7.52.57 PM.jpeg",
   },
   {
     id: "06",
@@ -205,6 +235,33 @@ export const TRAINING_PROGRAMS = [
       "Direct WhatsApp nutrition & habit accountability",
     ],
     image: "/gym3.webp",
+  },
+];
+
+export const FLOOR_VIDEOS = [
+  {
+    id: "full-tour",
+    label: "Full Tour",
+    src: encodeURI("/WhatsApp Video 2026-12-27 at 7.54.29 PM.mp4"),
+    poster: "/gym1.webp",
+    caption: "Complete Chitaipur facility walkthrough",
+    hasChapters: true,
+  },
+  {
+    id: "iron-floor",
+    label: "Iron Floor",
+    src: encodeURI("/WhatsApp Video 2027-01-02 at 7.52.53 PM.mp4"),
+    poster: "/gym3.webp",
+    caption: "Bench racks, incline presses & live free-weight floor",
+    hasChapters: false,
+  },
+  {
+    id: "turf-arena",
+    label: "Turf & Plates",
+    src: encodeURI("/WhatsApp Video 2027-01-02 at 7.52.55 PM.mp4"),
+    poster: "/WhatsApp Image 2027-01-02 at 7.52.56 PM.jpeg",
+    caption: "Daylight plate-loaded bay & green turf runway",
+    hasChapters: false,
   },
 ];
 
@@ -267,9 +324,9 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Do you provide diet consultation for fat loss or weight gain?",
-    a: "Yes. Our coaching team provides practical Indian diet guidance tailored around home-cooked meals, college/work schedules, and your exact calorie goal.",
-    previewImage: "/gym5.webp",
-    previewLabel: "Training + Nutrition Coaching",
+    a: "Yes. Our coaching team provides practical Indian diet guidance tailored around your goal—plus fresh high-protein options right at our on-site Power Meal counter.",
+    previewImage: "/WhatsApp Image 2027-01-02 at 7.52.57 PM.jpeg",
+    previewLabel: "Power Meal • Nutrition Desk",
   },
   {
     q: "What are the daily opening hours in Chitaipur?",

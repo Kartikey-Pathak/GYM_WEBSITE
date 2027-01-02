@@ -9,11 +9,9 @@ import { Play, Pause, Volume2, VolumeX, ArrowUpRight, Star } from "lucide-react"
 import KineticGymReel from "./KineticGymReel";
 import ScrollTypeText from "./ScrollTypeText";
 import { useGym } from "./SmoothScrollProvider";
-import { VIDEO_CHAPTERS } from "@/data/gymData";
+import { FLOOR_VIDEOS, VIDEO_CHAPTERS } from "@/data/gymData";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const TOUR_VIDEO_SRC = encodeURI("/WhatsApp Video 2026-12-27 at 7.54.29 PM.mp4");
 
 export default function ManifestoAndVideoSection() {
   const { openTrialModal } = useGym();
@@ -28,7 +26,10 @@ export default function ManifestoAndVideoSection() {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [activeClipIdx, setActiveClipIdx] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
+
+  const activeClip = FLOOR_VIDEOS[activeClipIdx];
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -242,6 +243,19 @@ export default function ManifestoAndVideoSection() {
     }
   };
 
+  const selectClip = (idx) => {
+    setActiveClipIdx(idx);
+    setActiveChapter(0);
+    setIsPlaying(true);
+    requestAnimationFrame(() => {
+      const vid = videoRef.current;
+      if (vid) {
+        vid.load();
+        vid.play().catch(() => {});
+      }
+    });
+  };
+
   return (
     <section
       id="philosophy"
@@ -322,24 +336,39 @@ export default function ManifestoAndVideoSection() {
             className="lg:col-span-7 relative overflow-hidden rounded-[1.75rem] bg-obsidian text-chalk border border-black/15 shadow-xl flex flex-col justify-between min-h-[430px] sm:min-h-[520px]"
           >
             <video
+              key={activeClip.id}
               ref={videoRef}
-              src={TOUR_VIDEO_SRC}
-              poster="/gym1.webp"
+              src={activeClip.src}
+              poster={activeClip.poster}
               preload="none"
               loop
-              muted
+              muted={isMuted}
               playsInline
               className="absolute inset-0 h-full w-full object-cover opacity-85"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-obsidian/65" />
 
-            {/* Top Video Controls */}
-            <div className="relative z-10 flex items-center justify-between p-5 sm:p-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/75 px-3.5 py-1.5">
-                <span className="h-2 w-2 rounded-full bg-crimson" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-chalk">
-                  Floor Tour • Chitaipur
-                </span>
+            {/* Top Video Controls & Clip Selector */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 p-4 sm:p-6">
+              <div className="inline-flex items-center rounded-full border border-white/15 bg-black/75 p-1">
+                {FLOOR_VIDEOS.map((clip, idx) => {
+                  const active = idx === activeClipIdx;
+                  return (
+                    <motion.button
+                      key={clip.id}
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => selectClip(idx)}
+                      className={`fluid-surface fluid-crimson rounded-full px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider transition-colors ${
+                        active
+                          ? "bg-crimson text-chalk font-bold"
+                          : "text-zinc-300 hover:text-chalk"
+                      }`}
+                    >
+                      <span>{clip.label}</span>
+                    </motion.button>
+                  );
+                })}
               </div>
 
               <div className="flex items-center gap-2">
@@ -364,31 +393,42 @@ export default function ManifestoAndVideoSection() {
               </div>
             </div>
 
-            {/* Bottom Interactive Chapter Pills */}
-            <div className="relative z-10 p-5 sm:p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-300 mb-2">
-                Jump To Chapter — {VIDEO_CHAPTERS[activeChapter].caption}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {VIDEO_CHAPTERS.map((chap, idx) => {
-                  const active = activeChapter === idx;
-                  return (
-                    <motion.button
-                      key={chap.label}
-                      type="button"
-                      whileTap={{ scale: 0.93 }}
-                      onClick={() => jumpToChapter(idx, chap.time)}
-                      className={`fluid-surface fluid-crimson rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-all ${
-                        active
-                          ? "bg-crimson text-chalk font-bold shadow-[0_4px_14px_rgba(220,38,38,0.45)]"
-                          : "border border-white/20 bg-black/60 text-zinc-300 hover:border-crimson"
-                      }`}
-                    >
-                      <span>{chap.label}</span>
-                    </motion.button>
-                  );
-                })}
-              </div>
+            {/* Bottom Interactive Chapter Pills / Clip Caption */}
+            <div className="relative z-10 p-4 sm:p-6">
+              {activeClip.hasChapters ? (
+                <>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-300 mb-2">
+                    Chapter — {VIDEO_CHAPTERS[activeChapter].caption}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {VIDEO_CHAPTERS.map((chap, idx) => {
+                      const active = activeChapter === idx;
+                      return (
+                        <motion.button
+                          key={chap.label}
+                          type="button"
+                          whileTap={{ scale: 0.93 }}
+                          onClick={() => jumpToChapter(idx, chap.time)}
+                          className={`fluid-surface fluid-crimson rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-all ${
+                            active
+                              ? "bg-crimson text-chalk font-bold shadow-[0_4px_14px_rgba(220,38,38,0.45)]"
+                              : "border border-white/20 bg-black/60 text-zinc-300 hover:border-crimson"
+                          }`}
+                        >
+                          <span>{chap.label}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-crimson-bright block">
+                    Chitaipur Floor Reel
+                  </span>
+                  <p className="mt-1 text-sm font-medium text-chalk">{activeClip.caption}</p>
+                </div>
+              )}
             </div>
           </div>
 

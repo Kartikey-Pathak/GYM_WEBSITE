@@ -333,14 +333,19 @@ export default function Navbar() {
                 })}
               </div>
 
-              <div className="mt-3.5 grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
-                <a
-                  href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
-                  className="fluid-surface fluid-crimson flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-3 font-display text-sm font-bold uppercase tracking-wider text-chalk"
-                >
-                  <PhoneCall className="h-3.5 w-3.5 text-crimson-bright" />
-                  <span>Call Desk</span>
-                </a>
+              <div className="mt-3.5 space-y-2 pt-3 border-t border-white/10">
+                <div className="grid grid-cols-2 gap-2">
+                  {GYM_INFO.phones.map((ph) => (
+                    <a
+                      key={ph}
+                      href={`tel:${ph.replace(/\s+/g, "")}`}
+                      className="fluid-surface fluid-crimson flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2.5 px-2 font-mono text-[10.5px] font-semibold tracking-wider text-chalk"
+                    >
+                      <PhoneCall className="h-3 w-3 text-crimson-bright shrink-0" />
+                      <span>{ph.replace("+91 ", "")}</span>
+                    </a>
+                  ))}
+                </div>
                 <a
                   href={GYM_INFO.mapsUrl}
                   target="_blank"

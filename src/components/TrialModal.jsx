@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, CheckCircle2, MessageCircle, PhoneCall, MapPin, ArrowUpRight } from "lucide-react";
+import { X, CheckCircle2, MessageCircle, PhoneCall, MapPin } from "lucide-react";
 import { useGym } from "./SmoothScrollProvider";
 import { GYM_INFO } from "@/data/gymData";
 
@@ -32,18 +32,12 @@ export default function TrialModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isTrialOpen, closeTrialModal]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
-    setSubmitted(true);
-  };
-
-  const handleWhatsApp = () => {
+  const openWhatsAppWithDetails = () => {
     const activeSlot = SLOTS.find((s) => s.id === slot);
     const msg = encodeURIComponent(
       `Namaste Powerhouse Gym Varanasi! I'd like to book a Free Trial Pass.\nName: ${
-        name || "Visitor"
-      }\nPhone: ${phone || "Not shared"}\nFocus: ${selectedProgram}\nSlot: ${
+        name.trim() || "Visitor"
+      }\nPhone: ${phone.trim() || "Not shared"}\nFocus: ${selectedProgram}\nSlot: ${
         activeSlot ? `${activeSlot.label} (${activeSlot.time})` : slot
       }`
     );
@@ -52,6 +46,13 @@ export default function TrialModal() {
       "_blank",
       "noopener,noreferrer"
     );
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) return;
+    setSubmitted(true);
+    openWhatsAppWithDetails();
   };
 
   const resetAndClose = () => {
@@ -116,7 +117,7 @@ export default function TrialModal() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="mt-6 flex-1 flex flex-col justify-between gap-6">
+                <form onSubmit={handleSubmit} className="mt-6 flex-1 flex flex-col justify-between gap-5">
                   <div className="space-y-4">
                     <input
                       type="text"
@@ -170,25 +171,28 @@ export default function TrialModal() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 pt-2">
+                  <div className="space-y-3 pt-2">
                     <motion.button
                       type="submit"
                       whileTap={{ scale: 0.97 }}
-                      className="fluid-surface fluid-chalk flex items-center justify-center gap-1.5 rounded-full bg-crimson py-3.5 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-chalk transition-colors"
+                      className="fluid-surface fluid-chalk flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 py-3.5 px-5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors"
                     >
-                      <span>Get Pass</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <MessageCircle className="h-4 w-4" />
+                      <span>Send to WhatsApp</span>
                     </motion.button>
 
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.97 }}
-                      onClick={handleWhatsApp}
-                      className="fluid-surface fluid-crimson flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] py-3.5 px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk hover:border-crimson transition-colors"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>WhatsApp</span>
-                    </motion.button>
+                    <div className="grid grid-cols-2 gap-2">
+                      {GYM_INFO.phones.map((ph) => (
+                        <a
+                          key={ph}
+                          href={`tel:${ph.replace(/\s+/g, "")}`}
+                          className="fluid-surface fluid-crimson flex items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.03] py-2.5 px-3 font-mono text-[10px] tracking-wider text-zinc-300 hover:border-crimson hover:text-chalk transition-colors"
+                        >
+                          <PhoneCall className="h-3 w-3 text-crimson-bright shrink-0" />
+                          <span>{ph.replace("+91 ", "")}</span>
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </form>
               </>
@@ -207,7 +211,7 @@ export default function TrialModal() {
                     Pass Ready, {name}
                   </h3>
                   <p className="mt-1.5 text-xs text-zinc-400">
-                    Present this at our Chitaipur reception desk.
+                    Sent via WhatsApp to +91 79059 09427. Show this pass at our reception desk.
                   </p>
 
                   <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5 text-xs">
@@ -231,22 +235,28 @@ export default function TrialModal() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-2.5">
                   <button
                     type="button"
-                    onClick={handleWhatsApp}
-                    className="fluid-surface fluid-chalk flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-white"
+                    onClick={openWhatsAppWithDetails}
+                    className="fluid-surface fluid-chalk flex w-full items-center justify-center gap-1.5 rounded-full bg-emerald-600 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-white"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
-                    <span>WhatsApp</span>
+                    <span>Resend to WhatsApp</span>
                   </button>
-                  <a
-                    href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
-                    className="fluid-surface fluid-crimson flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] py-3 font-mono text-[11px] uppercase tracking-wider text-chalk"
-                  >
-                    <PhoneCall className="h-3.5 w-3.5 text-crimson-bright" />
-                    <span>Call Desk</span>
-                  </a>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {GYM_INFO.phones.map((ph) => (
+                      <a
+                        key={ph}
+                        href={`tel:${ph.replace(/\s+/g, "")}`}
+                        className="fluid-surface fluid-crimson flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] py-2.5 font-mono text-[10.5px] tracking-wider text-chalk"
+                      >
+                        <PhoneCall className="h-3 w-3 text-crimson-bright shrink-0" />
+                        <span>{ph.replace("+91 ", "")}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </motion.div>
             )}

@@ -317,18 +317,25 @@ export default function HeroSection() {
             </span>
           </div>
 
-          <a
-            href={`tel:${GYM_INFO.phones[0].replace(/\s+/g, "")}`}
-            className="fluid-surface fluid-card-dark group flex flex-col justify-center px-5 py-4 text-chalk transition-colors"
-          >
+          <div className="fluid-surface fluid-card-dark flex flex-col justify-center px-5 py-4 text-chalk">
             <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-zinc-400">
               <PhoneCall className="h-3 w-3 text-crimson-bright" />
               Direct Desk
             </span>
-            <span className="mt-1.5 text-sm font-medium text-chalk">
-              +91 79059 09427
-            </span>
-          </a>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm font-medium text-chalk">
+              {GYM_INFO.phones.map((ph, idx) => (
+                <span key={ph} className="inline-flex items-center gap-2.5">
+                  {idx > 0 && <span className="text-zinc-600">/</span>}
+                  <a
+                    href={`tel:${ph.replace(/\s+/g, "")}`}
+                    className="hover:text-crimson-bright transition-colors whitespace-nowrap"
+                  >
+                    {ph}
+                  </a>
+                </span>
+              ))}
+            </div>
+          </div>
 
           <a
             href={GYM_INFO.googleReviewsUrl}
