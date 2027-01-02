@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "motion/react";
 import { Star, MapPin, Clock, ArrowUpRight, Play, Film, PhoneCall } from "lucide-react";
 import { useGym } from "./SmoothScrollProvider";
-import { GYM_INFO } from "@/data/gymData";
+import { DARK_BLUR_DATA_URL, GYM_INFO } from "@/data/gymData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -152,7 +152,11 @@ export default function HeroSection() {
                 src="/hero-athlete.jpg"
                 alt="Powerhouse Gym Varanasi athlete training with battle ropes"
                 fill
-                priority
+                preload
+                fetchPriority="high"
+                quality={88}
+                placeholder="blur"
+                blurDataURL={DARK_BLUR_DATA_URL}
                 sizes="100vw"
                 className="object-cover object-center opacity-90"
               />

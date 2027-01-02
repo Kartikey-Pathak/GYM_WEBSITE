@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, Star, ShieldCheck, Quote } from "lucide-react";
-import { GOOGLE_REVIEWS, GYM_INFO } from "@/data/gymData";
+import { DARK_BLUR_DATA_URL, GOOGLE_REVIEWS, GYM_INFO } from "@/data/gymData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -172,6 +172,10 @@ export default function CoachesAndReviewsSection() {
                   src={pillar.image}
                   alt={pillar.title}
                   fill
+                  quality={82}
+                  decoding="async"
+                  placeholder="blur"
+                  blurDataURL={DARK_BLUR_DATA_URL}
                   sizes="(max-width: 768px) 78vw, 300px"
                   className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
                 />

@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronDown, ArrowUpRight, Flame, Clock, Users } from "lucide-react";
 import ScrollTypeText from "./ScrollTypeText";
-import { TRAINING_PROGRAMS } from "@/data/gymData";
+import { DARK_BLUR_DATA_URL, TRAINING_PROGRAMS } from "@/data/gymData";
 import { useGym } from "./SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -215,6 +215,10 @@ export default function ProgramsSection() {
                       src={prog.image}
                       alt={prog.name}
                       fill
+                      quality={82}
+                      decoding="async"
+                      placeholder="blur"
+                      blurDataURL={DARK_BLUR_DATA_URL}
                       sizes="(max-width: 1024px) 100vw, 680px"
                       className="object-cover object-center transition-transform duration-700 hover:scale-105"
                     />

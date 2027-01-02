@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, Minus, ArrowUpRight, MapPin, PhoneCall, Clock } from "lucide-react";
 import ScrollTypeText from "./ScrollTypeText";
-import { FAQ_ITEMS, GYM_INFO } from "@/data/gymData";
+import { DARK_BLUR_DATA_URL, FAQ_ITEMS, GYM_INFO } from "@/data/gymData";
 import { useGym } from "./SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -209,6 +209,10 @@ export default function FaqAndCtaSection() {
                       src={activeFaq.previewImage}
                       alt={activeFaq.previewLabel}
                       fill
+                      quality={82}
+                      decoding="async"
+                      placeholder="blur"
+                      blurDataURL={DARK_BLUR_DATA_URL}
                       sizes="(max-width: 1024px) 100vw, 480px"
                       className="object-cover"
                     />
@@ -240,6 +244,10 @@ export default function FaqAndCtaSection() {
             src="/gym8.webp"
             alt="Powerhouse Gym Varanasi Training Floor"
             fill
+            quality={75}
+            decoding="async"
+            placeholder="blur"
+            blurDataURL={DARK_BLUR_DATA_URL}
             sizes="100vw"
             className="object-cover object-center"
           />

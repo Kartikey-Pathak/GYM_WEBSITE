@@ -176,9 +176,10 @@ export default function Navbar() {
                 src="/logo.jpeg"
                 alt="Powerhouse Gym Logo"
                 fill
+                loading="eager"
+                quality={82}
                 sizes="40px"
                 className="object-cover transition-transform duration-500 group-hover:scale-110"
-                priority
               />
             </div>
 

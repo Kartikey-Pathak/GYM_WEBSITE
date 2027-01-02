@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useInView } from "motion/react";
 import { Expand, X, ChevronLeft, ChevronRight, Sparkles, MoveHorizontal } from "lucide-react";
 import ScrollTypeText from "./ScrollTypeText";
-import { FLOOR_ZONES } from "@/data/gymData";
+import { DARK_BLUR_DATA_URL, FLOOR_ZONES } from "@/data/gymData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,6 +22,8 @@ const CATEGORIES = [
 
 export default function FloorZonesSection() {
   const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+  const gridInView = useInView(gridRef, { once: true, amount: 0.1 });
   const [selectedCat, setSelectedCat] = useState("All Zones");
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
@@ -83,24 +85,6 @@ export default function FloorZonesSection() {
           }
         );
       });
-
-      gsap.fromTo(
-        ".zone-card-anim",
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.05,
-          ease: "power3.out",
-          clearProps: "all",
-          scrollTrigger: {
-            trigger: ".zones-grid-wrap",
-            start: "top 88%",
-            once: true,
-          },
-        }
-      );
     }, sectionRef);
 
     return () => {
@@ -120,6 +104,12 @@ export default function FloorZonesSection() {
       : FLOOR_ZONES.filter((z) => z.category === selectedCat);
 
   const activeZone = lightboxIdx !== null ? filteredZones[lightboxIdx] : null;
+  const nextZone =
+    lightboxIdx !== null ? filteredZones[(lightboxIdx + 1) % filteredZones.length] : null;
+  const prevZone =
+    lightboxIdx !== null
+      ? filteredZones[(lightboxIdx - 1 + filteredZones.length) % filteredZones.length]
+      : null;
   const [isDraggingLightbox, setIsDraggingLightbox] = useState(false);
 
   const stepLightbox = useCallback(
@@ -147,7 +137,7 @@ export default function FloorZonesSection() {
     <section
       id="zones"
       ref={sectionRef}
-      className="bg-bone-grid relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 overflow-x-clip"
+      className="bg-bone-grid relative py-14 sm:py-20 px-4 sm:px-6 lg:px-8 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl">
         {/* Header */}
@@ -197,23 +187,30 @@ export default function FloorZonesSection() {
           })}
         </div>
 
-        {/* Mobile Horizontal Swipe Deck + Desktop Bento Grid */}
-        <div className="zones-grid-wrap mt-5 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
+        {/* Mobile Horizontal Swipe Deck + Desktop Bento Grid with generous spacing */}
+        <div
+          ref={gridRef}
+          className="zones-grid-wrap mt-8 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-3 md:pb-0"
+        >
           <AnimatePresence mode="popLayout">
             {filteredZones.map((zone, idx) => {
               const isWide = selectedCat === "All Zones" && (idx === 0 || idx === 3);
               return (
                 <motion.article
-                  key={zone.id}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.24 }}
+                  key={`${selectedCat}-${zone.id}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={gridInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: Math.min(idx * 0.08, 0.65),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   whileHover={{ y: -4 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setLightboxIdx(idx)}
                   data-cursor="VIEW ZONE"
-                  className={`zone-card-anim fluid-surface fluid-card-photo group relative snap-center shrink-0 w-[82vw] sm:w-[46vw] md:w-auto cursor-pointer overflow-hidden rounded-[1.5rem] bg-obsidian text-chalk border border-black/15 shadow-lg ${
+                  className={`fluid-surface fluid-card-photo group relative snap-center shrink-0 w-[82vw] sm:w-[46vw] md:w-auto cursor-pointer overflow-hidden rounded-[1.5rem] bg-obsidian text-chalk border border-black/15 shadow-lg ${
                     isWide ? "lg:col-span-2 aspect-[16/11] md:aspect-[16/10]" : "aspect-[4/5]"
                   }`}
                 >
@@ -221,13 +218,17 @@ export default function FloorZonesSection() {
                     src={zone.image}
                     alt={`${zone.title} at Powerhouse Gym Chitaipur Varanasi`}
                     fill
+                    quality={82}
+                    decoding="async"
+                    placeholder="blur"
+                    blurDataURL={DARK_BLUR_DATA_URL}
                     sizes="(max-width: 768px) 84vw, (max-width: 1200px) 45vw, 35vw"
                     className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-black/35" />
 
                   {/* Top Tag & Expand Icon */}
-                  <div className="relative z-10 flex items-center justify-between p-4 sm:p-5">
+                  <div className="relative z-10 flex items-center justify-between p-5 sm:p-6">
                     <span className="rounded-full border border-white/20 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-chalk">
                       {zone.tag}
                     </span>
@@ -237,18 +238,18 @@ export default function FloorZonesSection() {
                   </div>
 
                   {/* Bottom Details */}
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6">
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-crimson-bright">
                       {zone.category}
                     </span>
-                    <h3 className="mt-0.5 font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none text-chalk">
+                    <h3 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none text-chalk">
                       {zone.title}
                     </h3>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {zone.specs.slice(0, 2).map((spec) => (
                         <span
                           key={spec}
-                          className="rounded-full bg-black/60 border border-white/15 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-200"
+                          className="rounded-full bg-black/60 border border-white/15 px-3 py-1 font-mono text-[9px] uppercase tracking-wider text-zinc-200"
                         >
                           {spec}
                         </span>
@@ -262,7 +263,7 @@ export default function FloorZonesSection() {
         </div>
 
         {/* Mobile Swipe Hint */}
-        <p className="mt-2 md:hidden text-center font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+        <p className="mt-3 md:hidden text-center font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
           Swipe sideways to tour all {filteredZones.length} zones • Tap to inspect
         </p>
       </div>
@@ -331,13 +332,39 @@ export default function FloorZonesSection() {
                         src={activeZone.image}
                         alt={activeZone.title}
                         fill
-                        priority
+                        loading="eager"
+                        fetchPriority="high"
+                        quality={88}
+                        placeholder="blur"
+                        blurDataURL={DARK_BLUR_DATA_URL}
                         draggable={false}
                         sizes="(max-width: 768px) 100vw, 600px"
                         className="object-cover pointer-events-none select-none"
                       />
                     </motion.div>
                   </AnimatePresence>
+
+                  {/* Pre-warm prev/next Lightbox images for instant drag transitions */}
+                  {nextZone && prevZone && (
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 -z-10">
+                      <Image
+                        src={nextZone.image}
+                        alt=""
+                        fill
+                        loading="eager"
+                        quality={88}
+                        sizes="(max-width: 768px) 100vw, 600px"
+                      />
+                      <Image
+                        src={prevZone.image}
+                        alt=""
+                        fill
+                        loading="eager"
+                        quality={88}
+                        sizes="(max-width: 768px) 100vw, 600px"
+                      />
+                    </div>
+                  )}
 
                   {/* Subtle Drag Hint Pill */}
                   <div className="pointer-events-none absolute left-3.5 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-200">

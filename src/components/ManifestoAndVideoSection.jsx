@@ -9,7 +9,7 @@ import { Play, Pause, Volume2, VolumeX, ArrowUpRight, Star } from "lucide-react"
 import KineticGymReel from "./KineticGymReel";
 import ScrollTypeText from "./ScrollTypeText";
 import { useGym } from "./SmoothScrollProvider";
-import { FLOOR_VIDEOS, VIDEO_CHAPTERS } from "@/data/gymData";
+import { FLOOR_VIDEOS, VIDEO_CHAPTERS, DARK_BLUR_DATA_URL } from "@/data/gymData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -442,6 +442,10 @@ export default function ManifestoAndVideoSection() {
                 src="/iron-craft.jpg"
                 alt="Chalked hands gripping knurled Olympic barbell at Powerhouse Gym"
                 fill
+                quality={82}
+                decoding="async"
+                placeholder="blur"
+                blurDataURL={DARK_BLUR_DATA_URL}
                 sizes="(max-width: 1024px) 100vw, 480px"
                 className="object-cover object-center opacity-90"
               />

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useMotionValue } from "motion/react";
 import { Play, Pause, Zap, ChevronLeft, ChevronRight, Film, MoveHorizontal } from "lucide-react";
+import { DARK_BLUR_DATA_URL } from "@/data/gymData";
 
 export const CINEMA_SCENES = [
   {
@@ -90,6 +91,8 @@ export default function KineticGymReel({ variant = "showcase" }) {
   }, [isPlaying, inView, isDragging, durationMs]);
 
   const current = CINEMA_SCENES[sceneIdx];
+  const nextScene = CINEMA_SCENES[(sceneIdx + 1) % CINEMA_SCENES.length];
+  const prevScene = CINEMA_SCENES[(sceneIdx - 1 + CINEMA_SCENES.length) % CINEMA_SCENES.length];
 
   if (variant === "background") {
     return (
@@ -171,6 +174,10 @@ export default function KineticGymReel({ variant = "showcase" }) {
                   src={current.image}
                   alt={current.title}
                   fill
+                  loading="eager"
+                  quality={82}
+                  placeholder="blur"
+                  blurDataURL={DARK_BLUR_DATA_URL}
                   draggable={false}
                   sizes="(max-width: 768px) 100vw, 1280px"
                   className="object-cover object-center pointer-events-none select-none"
@@ -178,6 +185,28 @@ export default function KineticGymReel({ variant = "showcase" }) {
               </div>
             </motion.div>
           </AnimatePresence>
+
+          {/* Background pre-warming of adjacent scenes when reel is in view for instant cuts/drags */}
+          {inView && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 -z-10">
+              <Image
+                src={nextScene.image}
+                alt=""
+                fill
+                loading="eager"
+                quality={82}
+                sizes="(max-width: 768px) 100vw, 1280px"
+              />
+              <Image
+                src={prevScene.image}
+                alt=""
+                fill
+                loading="eager"
+                quality={82}
+                sizes="(max-width: 768px) 100vw, 1280px"
+              />
+            </div>
+          )}
         </motion.div>
 
         {/* Anamorphic Vignette */}
